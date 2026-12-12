@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#ffc86b"/>
+      <stop offset=".5" stop-color="#ffa14a"/>
+      <stop offset="1" stop-color="#ff6a2b"/>
+    </linearGradient>
+    <radialGradient id="gl" cx=".3" cy=".14" r=".8">
+      <stop offset="0" stop-color="#fff" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="wing" d="M0 0 C 24 -19, 76 -17, 102 -3 C 76 11, 24 9, 0 0 Z"/>
+  </defs>
+
+  <rect x="28" y="28" width="456" height="456" rx="108" fill="url(#bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="108" fill="url(#gl)"/>
+
+  <g transform="translate(0,22)">
+    <g fill="#fff">
+      <use href="#wing" transform="translate(256,156) rotate(-30) scale(1.35)" opacity=".96"/>
+      <use href="#wing" transform="translate(256,156) rotate(210) scale(1.35)" opacity=".96"/>
+      <use href="#wing" transform="translate(256,176) rotate(17) scale(1.22)" opacity=".76"/>
+      <use href="#wing" transform="translate(256,176) rotate(163) scale(1.22)" opacity=".76"/>
+    </g>
+    <g fill="#fff">
+      <circle cx="256" cy="124" r="18"/>
+      <ellipse cx="256" cy="161" rx="24" ry="31"/>
+      <path d="M243 180 C 240 236, 243 300, 249 348 Q 251 356 256 356 Q 261 356 263 348 C 269 300, 272 236, 269 180 Z"/>
+    </g>
+  </g>
+</svg>

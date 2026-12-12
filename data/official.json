@@ -1,0 +1,1000 @@
+{
+"rb67d25421": [
+{
+"u": "https://rscdn.ajmide.com/r_3183/nglive_3183.m3u8",
+"kind": "hls"
+}
+],
+"rb62437da6": [
+{
+"u": "https://rscdn.ajmide.com/r_3830/nglive_3830.m3u8",
+"kind": "hls"
+}
+],
+"rbe8ab23ef": [
+{
+"u": "https://rscdn.ajmide.com/r_3829/nglive_3829.m3u8",
+"kind": "hls"
+}
+],
+"rb0bf102ec": [
+{
+"u": "https://live.ximalaya.com/radio-first-page-app/live/2684/64.m3u8?transcode=ts",
+"kind": "hls"
+}
+],
+"qt4917": [
+{
+"u": "https://live.ximalaya.com/radio-first-page-app/live/1015/64.m3u8",
+"kind": "hls"
+}
+],
+"qt20500215": [
+{
+"u": "https://live.fm891.net/96k.aac",
+"kind": "audio"
+}
+],
+"rb13333a92": [
+{
+"u": "https://live.fm891.net/192k.aac",
+"kind": "audio"
+}
+],
+"qt20071": [
+{
+"u": "http://funradio.cn:8000/funradio",
+"kind": "audio"
+}
+],
+"rb560ea1e7": [
+{
+"u": "http://asiafm.hk:8000/asiahd",
+"kind": "audio"
+}
+],
+"rbea836fcf": [
+{
+"u": "http://hot.asiafm.net:8000/asiafm",
+"kind": "audio"
+}
+],
+"rb0d4c6d5c": [
+{
+"u": "http://yyt.asiafm.net:8000/asiafm",
+"kind": "audio"
+}
+],
+"rb195e346f": [
+{
+"u": "http://goldfm.cn:8000/goldfm",
+"kind": "audio"
+}
+],
+"qt5022405": [
+{
+"u": "https://live.xmcdn.com/live/764/64.m3u8",
+"kind": "hls"
+}
+],
+"rbeccf9b02": [
+{
+"u": "https://brtv-radiolive.rbc.cn/alive/fm1006.m3u8",
+"kind": "hls"
+}
+],
+"rb960e9804": [
+{
+"u": "https://brtv-radiolive.rbc.cn/alive/fm1039.m3u8",
+"kind": "hls"
+}
+],
+"rbb0fa3384": [
+{
+"u": "https://brtv-radiolive.rbc.cn/alive/fm1073.m3u8",
+"kind": "hls"
+}
+],
+"rb2c3de8a0": [
+{
+"u": "https://brtv-radiolive.rbc.cn/alive/fm876.m3u8",
+"kind": "hls"
+}
+],
+"rb3245ce00": [
+{
+"u": "https://das-edge11-live365-dal03.cdnstream.com/a57743_2",
+"kind": "audio"
+}
+],
+"rbc3b39f20": [
+{
+"u": "https://brtv-radiolive.rbc.cn/alive/fm945.m3u8",
+"kind": "hls"
+}
+],
+"rb17f2bace": [
+{
+"u": "http://pool.anison.fm:9000/AniSonFM(320)?",
+"kind": "audio"
+}
+],
+"rb71528fb2": [
+{
+"u": "https://brtv-radiolive.rbc.cn/alive/fm974.m3u8",
+"kind": "hls"
+}
+],
+"rbd43d70c1": [
+{
+"u": "https://english-livetx.cgtn.com/hls/yypdyyctzb_sd.m3u8",
+"kind": "hls"
+}
+],
+"rb36f5c614": [
+{
+"u": "https://sk.cri.cn/am846.m3u8",
+"kind": "hls"
+}
+],
+"rb77fdb9cc": [
+{
+"u": "https://streaming.live365.com/a36860",
+"kind": "audio"
+}
+],
+"rb902937dd": [
+{
+"u": "https://streaming.live365.com/a19203_2",
+"kind": "audio"
+},
+{
+"u": "https://das-edge14-live365-dal02.cdnstream.com/a19203_2",
+"kind": "audio"
+}
+],
+"rbaa169698": [
+{
+"u": "https://sk.cri.cn/905.m3u8",
+"kind": "hls"
+}
+],
+"rbcfca55d5": [
+{
+"u": "https://piccpndali.v.myalicdn.com/audio/cctv2_2.m3u8?",
+"kind": "hls"
+},
+{
+"u": "https://satellitepull.cnr.cn/live/wxzgzs/playlist.m3u8?wsSession=28e11e3debee46427a9d53dc-174908087306150&wsIPSercert=f7b6cfa8467acd0836b62cf14aa786d3",
+"kind": "hls"
+}
+],
+"rbd7783979": [
+{
+"u": "https://anison.fm/anison.m3u",
+"kind": "hls"
+}
+],
+"rb0cb24413": [
+{
+"u": "https://radio.chinesemusicworld.com/chinesemusic.mp3",
+"kind": "audio"
+}
+],
+"rb73a8c156": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxlnzs/playlist.m3u8?wsSession=b560e2b8d5c24aef0be2a5c7-174709253203252&wsIPSercert=29f90b67755e3a4646651f7aa8eb5fd6",
+"kind": "hls"
+}
+],
+"rb7fc342c4": [
+{
+"u": "https://classicarts.akamaized.net/hls/live/1024257/CAS/master_480p30.m3u8",
+"kind": "hls"
+}
+],
+"rb4f776d3e": [
+{
+"u": "https://rscdn.ajmide.com/r_1968/nglive_1968.m3u8",
+"kind": "hls"
+}
+],
+"rb0d5c46a5": [
+{
+"u": "https://rscdn.ajmide.com/r_2919/nglive_2919.m3u8",
+"kind": "hls"
+}
+],
+"rbbd1d31f8": [
+{
+"u": "https://rscdn.ajmide.com/r_2865/nglive_2865.m3u8",
+"kind": "hls"
+}
+],
+"rb43c70957": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxwygb/playlist.m3u8?wsSession=c650605f64c6488d38b66982-174726578692450&wsIPSercert=29f90b67755e3a4646651f7aa8eb5fd6",
+"kind": "hls"
+}
+],
+"rb651e97a9": [
+{
+"u": "https://satellitepull.cnr.cn/live/wxzgjtgb/playlist.m3u8?wsSession=28e11e3debee46427a9d53dc-174908170190549&wsIPSercert=f7b6cfa8467acd0836b62cf14aa786d3",
+"kind": "hls"
+}
+],
+"rbd0bb2d29": [
+{
+"u": "http://antiserver.kuwo.cn/anti.s?rid=MUSIC_190038250&response=res&format=mp3|aac&type=convert_url&br=128kmp3&agent=iPhone&callback=getlink&jpcallback=getlink.mp3",
+"kind": "audio"
+},
+{
+"u": "https://satellitepull.cnr.cn/live/wxyyzs/playlist.m3u8?wsSession=28e11e3debee46427a9d53dc-174908117055114&wsIPSercert=f7b6cfa8467acd0836b62cf14aa786d3",
+"kind": "hls"
+}
+],
+"rbf2a634db": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxzygb/playlist.m3u8?wsSession=d966c1f28016a758d88ba0c2-174726593981287&wsIPSercert=29f90b67755e3a4646651f7aa8eb5fd6",
+"kind": "hls"
+}
+],
+"rbacdd5575": [
+{
+"u": "http://sk.cri.cn/hxfh.m3u8",
+"kind": "hls"
+}
+],
+"rbfae08e0f": [
+{
+"u": "http://sk.cri.cn/hyhq.m3u8",
+"kind": "hls"
+}
+],
+"rb10bbd321": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxhitfm/playlist.m3u8?wsSession=5047841c34cc76f1a161d1fe-174718013932472&wsIPSercert=29f90b67755e3a4646651f7aa8eb5fd6",
+"kind": "hls"
+}
+],
+"rb0b3fce06": [
+{
+"u": "http://playtv-live.ifeng.com/live/06OLEGEGM4G_audio.m3u8",
+"kind": "hls"
+}
+],
+"rbfc8a5431": [
+{
+"u": "https://stream1.themediasite.co.uk:7006/stream",
+"kind": "audio"
+}
+],
+"rb3c176917": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxdszs/playlist.m3u8?wsSession=d8a4b41c6557ba30cfeebcdb-174709298057895&wsIPSercert=29f90b67755e3a4646651f7aa8eb5fd6",
+"kind": "hls"
+}
+],
+"rb22609df9": [
+{
+"u": "https://satellitepull.cnr.cn/live/wxmzzs/playlist.m3u8?wsSession=a919bd0baf31a1a6f3966f08-174761703245334&wsIPSercert=270c8446fe14303f2433a2f164ccd9e5",
+"kind": "hls"
+}
+],
+"rbc6d38b14": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxwyzs/playlist.m3u8?wsSession=d8b4488aebb72eb396f72a83-174705706427289&wsIPSercert=29f90b67755e3a4646651f7aa8eb5fd6",
+"kind": "hls"
+}
+],
+"rb8e97d1e1": [
+{
+"u": "https://satellitepull.cnr.cn/live/wxjjzs/playlist.m3u8?wsSession=5849bb6c90cf7fc1a7e3eae9-174908108209742&wsIPSercert=f7b6cfa8467acd0836b62cf14aa786d3",
+"kind": "hls"
+}
+],
+"rb8b7328bc": [
+{
+"u": "http://player4.juyun.tv/camera/158562106.m3u8",
+"kind": "hls"
+}
+],
+"rb4d5c2638": [
+{
+"u": "http://lzlive.vojs.cn/2wtSfrS/92/live.m3u8",
+"kind": "hls"
+}
+],
+"rbd2c798dc": [
+{
+"u": "https://fm.hardbest.cn/listen/hardstyle/radio.mp3",
+"kind": "audio"
+}
+],
+"rb7de7328f": [
+{
+"u": "http://live.hznet.tv:1935/live/live948/32K/tzwj_video.m3u8",
+"kind": "hls"
+}
+],
+"rb520d16a9": [
+{
+"u": "http://lzlive.vojs.cn/EWpb5Ov/92/live.m3u8",
+"kind": "hls"
+}
+],
+"rb87ab0912": [
+{
+"u": "http://lzlive.vojs.cn/Hd2hIgM/92/live.m3u8",
+"kind": "hls"
+}
+],
+"rbc82a4067": [
+{
+"u": "https://s10.webradio-hosting.com/proxy/fredradiocn/stream",
+"kind": "audio"
+}
+],
+"rb97ebfc73": [
+{
+"u": "http://lzlive.vojs.cn/rWjyus9/92/live.m3u8",
+"kind": "hls"
+}
+],
+"rb55c26697": [
+{
+"u": "http://l.cztvcloud.com/channels/lantian/SXlongyou2/720p.m3u8",
+"kind": "hls"
+}
+],
+"rba29db1ff": [
+{
+"u": "https://fm.hardbest.cn/listen/hardcore/radio.mp3",
+"kind": "audio"
+}
+],
+"rb94c19fc6": [
+{
+"u": "https://lzlive.vojs.cn/jAmO6Ng/92/live.m3u8",
+"kind": "hls"
+}
+],
+"rbc67ff28e": [
+{
+"u": "https://cn.onfm.org/audio/stream",
+"kind": "audio"
+}
+],
+"rb05cdc64e": [
+{
+"u": "https://onair7.xdevel.com/proxy/xautocloud_nwct_1310?mp=/;stream/",
+"kind": "audio"
+}
+],
+"rb4467cf16": [
+{
+"u": "https://miradio.f96.cl/8006/streaming",
+"kind": "audio"
+}
+],
+"rb0b4b978a": [
+{
+"u": "https://satellitepull.cnr.cn/live/wxahjtgb/playlist.m3u8?wsSession=99789a08add4ecdbfe9421e3-173752435390509&wsIPSercert=74983ed8210fffe44d53c2a258bb9a5d",
+"kind": "hls"
+}
+],
+"rb33e2cf78": [
+{
+"u": "https://stream.hkcr.live/audio/stream.m3u8",
+"kind": "hls"
+}
+],
+"rbde0770b5": [
+{
+"u": "https://phate.io/listen",
+"kind": "audio"
+}
+],
+"rb64962143": [
+{
+"u": "https://audiolive302.iqilu.com/sdradioShenghuo/sdradio04/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb9f8d143f": [
+{
+"u": "http://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8",
+"kind": "hls"
+}
+],
+"rbc8aa1aaf": [
+{
+"u": "https://satellitepull.cnr.cn/live/wxszfy971/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb422e2a7d": [
+{
+"u": "https://radio.themaestroradio.com/listen/maestro_china/radio.mp3",
+"kind": "audio"
+}
+],
+"rbf9733f68": [
+{
+"u": "http://l.cztvcloud.com/channels/lantian/SXwencheng1/720p.m3u8",
+"kind": "hls"
+}
+],
+"rbde025149": [
+{
+"u": "https://radio.universalhealthradio.org/uhr-zh.mp3",
+"kind": "audio"
+}
+],
+"rb6a3b8ccc": [
+{
+"u": "http://l.cztvcloud.com/channels/lantian/SXyuyao2/720p.m3u8",
+"kind": "hls"
+}
+],
+"rbe5a53efb": [
+{
+"u": "http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8",
+"kind": "hls"
+}
+],
+"rb793433ad": [
+{
+"u": "http://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8",
+"kind": "hls"
+}
+],
+"rb93b69f6d": [
+{
+"u": "http://live.wjyanghu.com/live/CH2.m3u8",
+"kind": "hls"
+}
+],
+"rbcbf4d28a": [
+{
+"u": "https://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8",
+"kind": "hls"
+}
+],
+"rbee0770c2": [
+{
+"u": "https://rscdn.ajmide.com/r_3171/nglive_3171.m3u8",
+"kind": "hls"
+}
+],
+"rba09e8204": [
+{
+"u": "https://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8",
+"kind": "hls"
+}
+],
+"rb255d7f63": [
+{
+"u": "http://124.152.34.102:8030/dUhph2/dUhph2.m3u8",
+"kind": "hls"
+}
+],
+"rb77240173": [
+{
+"u": "https://stream.sun0769.com/dgrtv1/mp4tv11/index.m3u8?channel=1&t=1768649828&ttl=3600&key=6b0bf8d7f487b09d77d33797b44714c0",
+"kind": "hls"
+}
+],
+"rb3d62fa26": [
+{
+"u": "http://stream3.jlntv.cn/dfgb/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb4548f7bb": [
+{
+"u": "http://live.wuhainews.org.cn/aac_myzhgb/sd/live.m3u8",
+"kind": "hls"
+}
+],
+"rb908d8609": [
+{
+"u": "https://rscdn.ajmide.com/r_3169/nglive_3169.m3u8",
+"kind": "hls"
+}
+],
+"rb4c955f70": [
+{
+"u": "https://rscdn.ajmide.com/r_3834/nglive_3834.m3u8",
+"kind": "hls"
+}
+],
+"rb424a9cfa": [
+{
+"u": "http://stream9.jlntv.cn/aac_jiutaigb/sd/live.m3u8",
+"kind": "hls"
+}
+],
+"rb5a69a590": [
+{
+"u": "https://stream.tligradio.org/listen/english/radio.mp3",
+"kind": "audio"
+}
+],
+"rb9032f17a": [
+{
+"u": "http://stream7.jlntv.cn/qagb/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb3d521c2f": [
+{
+"u": "https://stream.tligradio.org/listen/chinese/radio.mp3",
+"kind": "audio"
+}
+],
+"rba83b0d34": [
+{
+"u": "https://stream.rcast.net/206887",
+"kind": "audio"
+}
+],
+"rb7dbffeb3": [
+{
+"u": "https://gbw.ynradio.cn/radio/gjgb.stream/playlist.m3u8",
+"kind": "hls"
+}
+],
+"qt1933": [
+{
+"u": "https://gbw.ynradio.cn/radio/mzgb.stream/playlist.m3u8",
+"kind": "hls"
+}
+],
+"qt1928": [
+{
+"u": "https://gbw.ynradio.cn/radio/jtgb.stream/playlist.m3u8",
+"kind": "hls"
+}
+],
+"qt1926": [
+{
+"u": "https://gbw.ynradio.cn/radio/xwgb.stream/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb37ebcd3b": [
+{
+"u": "https://gbw.ynradio.cn/radio/jjgb.stream/playlist.m3u8",
+"kind": "hls"
+}
+],
+"qt1929": [
+{
+"u": "https://gbw.ynradio.cn/radio/yygb.stream/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rba51764f9": [
+{
+"u": "https://radiopull.radiofoshan.com.cn/live/1400820947_BSID_42_audio.m3u8",
+"kind": "hls"
+}
+],
+"qt20212419": [
+{
+"u": "http://zbbf2.ahbztv.com/live/41c.m3u8",
+"kind": "hls"
+}
+],
+"rb147c0cff": [
+{
+"u": "https://radiopull.radiofoshan.com.cn/live/1400389414_BSID_42_audio.m3u8",
+"kind": "hls"
+}
+],
+"rb71380b9b": [
+{
+"u": "http://zbbf2.ahbztv.com/live/41a.m3u8",
+"kind": "hls"
+}
+],
+"rb0d0c167d": [
+{
+"u": "https://radiopull.radiofoshan.com.cn/live/1400389414_BSID_46_audio.m3u8",
+"kind": "hls"
+}
+],
+"rbac833b6e": [
+{
+"u": "https://radiopull.radiofoshan.com.cn/live/1400820947_BSID_46_audio.m3u8",
+"kind": "hls"
+}
+],
+"rbd084720a": [
+{
+"u": "https://radiopull.radiofoshan.com.cn/live/1400820947_BSID_44_audio.m3u8",
+"kind": "hls"
+}
+],
+"rbe7a56e5f": [
+{
+"u": "https://az1.mediacp.eu/listen/airport-lounge-radio/radio.mp3",
+"kind": "audio"
+}
+],
+"rb2872719d": [
+{
+"u": "https://liveplus.lzr.com.cn/aac_jtyy/HD/live.m3u8",
+"kind": "hls"
+}
+],
+"rbf41e1243": [
+{
+"u": "https://liveplus.lzr.com.cn/aac_zhgb/HD/live.m3u8",
+"kind": "hls"
+}
+],
+"qt5021907": [
+{
+"u": "https://www.scnj.tv/hls_njtv/live/zhgb.m3u8",
+"kind": "hls"
+}
+],
+"rbee9c3c87": [
+{
+"u": "https://liveplus.lzr.com.cn/aac_shwy/HD/live.m3u8",
+"kind": "hls"
+}
+],
+"rb00ae9d66": [
+{
+"u": "https://live.ximalaya.com/radio-first-page-app/live/1838/64.m3u8?transcode=ts",
+"kind": "hls"
+}
+],
+"rbc63e7f6c": [
+{
+"u": "https://12371wbndks.v.kcdnvip.com/12371wbnd/dangyuanwang_2/index.m3u8",
+"kind": "hls"
+}
+],
+"rbfa46affd": [
+{
+"u": "https://rscdn.ajmide.com/r_3124/nglive_3124.m3u8",
+"kind": "hls"
+}
+],
+"rb73254372": [
+{
+"u": "https://videoplaynew.yanqingrmzx.com/yq/gb.m3u8",
+"kind": "hls"
+}
+],
+"rba6abcc2a": [
+{
+"u": "https://rscdn.ajmide.com/r_3827/ng3827.m3u8",
+"kind": "hls"
+}
+],
+"rb70ce2041": [
+{
+"u": "https://livesy.chinamcache.com/live/gb01.m3u8",
+"kind": "hls"
+}
+],
+"rb2772bf9d": [
+{
+"u": "https://cd-live-stream.news.cctvplus.com/live/smil:CHANNEL1.smil/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb894f42e9": [
+{
+"u": "http://live.xmcdn.com/live/69/64.m3u8",
+"kind": "hls"
+}
+],
+"rb13588eb6": [
+{
+"u": "http://live.xmcdn.com/live/88/64.m3u8",
+"kind": "hls"
+}
+],
+"qt4963": [
+{
+"u": "http://live.xmcdn.com/live/71/64.m3u8",
+"kind": "hls"
+}
+],
+"rb2e434da6": [
+{
+"u": "https://rscdn.ajmide.com/r_3179/nglive_3179.m3u8",
+"kind": "hls"
+}
+],
+"qt1738": [
+{
+"u": "https://rscdn.ajmide.com/r_1152/nglive_1152.m3u8",
+"kind": "hls"
+}
+],
+"qt1737": [
+{
+"u": "https://rscdn.ajmide.com/r_1274/nglive_1274.m3u8",
+"kind": "hls"
+}
+],
+"qt1739": [
+{
+"u": "https://rscdn.ajmide.com/r_1275/nglive_1275.m3u8",
+"kind": "hls"
+}
+],
+"rb32918ed5": [
+{
+"u": "https://rscdn.ajmide.com/r_3133/nglive_3133.m3u8",
+"kind": "hls"
+}
+],
+"qt1961": [
+{
+"u": "https://rscdn.ajmide.com/r_175/nglive_175.m3u8",
+"kind": "hls"
+}
+],
+"rb33ae71ab": [
+{
+"u": "http://stream3.jlntv.cn/slgb/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb117021d4": [
+{
+"u": "http://218.31.201.189:9000/api/material/local/mnt/yinping1/prog_index.m3u8",
+"kind": "hls"
+}
+],
+"qt3977": [
+{
+"u": "https://live-jlr.jlntv.cn/live/fm976.m3u8",
+"kind": "hls"
+}
+],
+"qt4945": [
+{
+"u": "https://live-jlr.jlntv.cn/live/fm1038.m3u8",
+"kind": "hls"
+}
+],
+"rbf3574cb6": [
+{
+"u": "https://live-jlr.jlntv.cn/live/fm1019.m3u8",
+"kind": "hls"
+}
+],
+"qt4953": [
+{
+"u": "https://live-jlr.jlntv.cn//live/am738.m3u8",
+"kind": "hls"
+}
+],
+"qt20487": [
+{
+"u": "http://stream10.jlntv.cn/fm1033/playlist.m3u8",
+"kind": "hls"
+},
+{
+"u": "https://live-jlr.jlntv.cn//live/fm1033.m3u8",
+"kind": "hls"
+}
+],
+"rb4365f835": [
+{
+"u": "https://live-jlr.jlntv.cn/live/fm953.m3u8",
+"kind": "hls"
+}
+],
+"rb09d736bd": [
+{
+"u": "https://rscdn.ajmide.com/r_3115/nglive_3115.m3u8",
+"kind": "hls"
+}
+],
+"qt1831": [
+{
+"u": "http://stream10.jlntv.cn/fm927/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb3cb2849f": [
+{
+"u": "https://rscdn.ajmide.com/r_3103/nglive_3103.m3u8",
+"kind": "hls"
+}
+],
+"qt3978": [
+{
+"u": "https://live-jlr.jlntv.cn/live/fm1001.m3u8",
+"kind": "hls"
+}
+],
+"rb723c2e17": [
+{
+"u": "https://live-jlr.jlntv.cn/live/fm927.m3u8",
+"kind": "hls"
+}
+],
+"rb0510b7db": [
+{
+"u": "https://rscdn.ajmide.com/r_3114/nglive_3114.m3u8",
+"kind": "hls"
+}
+],
+"qt838": [
+{
+"u": "https://stream.hrbtv.net/jtpl/playlist.m3u8",
+"kind": "hls"
+}
+],
+"qt20083": [
+{
+"u": "https://stream.hrbtv.net/wypl/playlist.m3u8",
+"kind": "hls"
+}
+],
+"qt837": [
+{
+"u": "https://stream.hrbtv.net/876pl/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb36bc1194": [
+{
+"u": "https://stream.hrbtv.net/xwpl/playlist.m3u8",
+"kind": "hls"
+}
+],
+"qt839": [
+{
+"u": "https://stream.hrbtv.net/yypl/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb59948e47": [
+{
+"u": "http://hplayer1.juyun.tv/tv/29379189.m3u8",
+"kind": "hls"
+}
+],
+"qt3997": [
+{
+"u": "http://live.ximalaya.com/radio-first-page-app/live/2817/64.m3u8",
+"kind": "hls"
+}
+],
+"rbef32d9fd": [
+{
+"u": "https://satellitepull.cnr.cn/live/wx32nmghlbehygb/playlist.m3u8?wsSession=d966c1f28016a758d88ba0c2-174814248595620&wsIPSercert=302e928c9e06924943d63c021170d763",
+"kind": "hls"
+}
+],
+"rb57312aed": [
+{
+"u": "http://play-radio-stream3.hndt.com/now/JxkyN5mR/chunklist.m3u8",
+"kind": "hls"
+}
+],
+"rb304d5b9e": [
+{
+"u": "https://play.kankanlive.com/live/1754366461934397.m3u8",
+"kind": "hls"
+}
+],
+"qt20006": [
+{
+"u": "http://live.xmcdn.com/live/888/64.m3u8",
+"kind": "hls"
+}
+],
+"rb09861fab": [
+{
+"u": "http://play-radio-stream3.hndt.com/now/WUBA5hW2/chunklist.m3u8",
+"kind": "hls"
+}
+],
+"rb4639f4d8": [
+{
+"u": "http://218.84.12.186:8000/hls/main/playlist.m3u8",
+"kind": "hls"
+}
+],
+"qt1949": [
+{
+"u": "https://satellitepull.cnr.cn/live/wxahjtgb/playlist.m3u8",
+"kind": "hls"
+},
+{
+"u": "http://satellitepull.cnr.cn/live/wxahjtgb/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rb90a9a20a": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxahjtgb/playlist.m3u8?wsSession=d966c1f28016a758d88ba0c2-174830326162340&wsIPSercert=cd39a342afce39d82188ebae3a31d1b8",
+"kind": "hls"
+}
+],
+"rb9ff76773": [
+{
+"u": "https://p2.vzan.com/slowlive/933376641866061786/live.m3u8",
+"kind": "hls"
+}
+],
+"qt20460": [
+{
+"u": "http://play.kankanlive.com/live/1735268289979102.m3u8",
+"kind": "hls"
+}
+],
+"rb2abe7151": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxahjjgb/playlist.m3u8?wsSession=c650605f64c6488d38b66982-174830209736930&wsIPSercert=cd39a342afce39d82188ebae3a31d1b8",
+"kind": "hls"
+}
+],
+"rbf942c970": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxahlygb/playlist.m3u8?wsSession=d966c1f28016a758d88ba0c2-174830268515298&wsIPSercert=cd39a342afce39d82188ebae3a31d1b8",
+"kind": "hls"
+}
+],
+"qt20563": [
+{
+"u": "https://liveplay.ycrmt.cn/fm/jtt.m3u8",
+"kind": "hls"
+}
+],
+"rb70586bfe": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxahshgb/playlist.m3u8?wsSession=5047841c34cc76f1a161d1fe-174830227253764&wsIPSercert=cd39a342afce39d82188ebae3a31d1b8",
+"kind": "hls"
+}
+],
+"qt20565": [
+{
+"u": "https://liveplay.ycrmt.cn/fm/xwt.m3u8",
+"kind": "hls"
+}
+],
+"rbaa43ca13": [
+{
+"u": "http://satellitepull.cnr.cn/live/wxahyygb/playlist.m3u8?wsSession=a919bd0baf31a1a6f3966f08-174830359776346&wsIPSercert=cd39a342afce39d82188ebae3a31d1b8",
+"kind": "hls"
+}
+],
+"qt1665": [
+{
+"u": "http://audiolive302.iqilu.com/sdradioYinyue/sdradio07/playlist.m3u8",
+"kind": "hls"
+}
+],
+"rbe54e225f": [
+{
+"u": "http://audiolive302.iqilu.com/sdradioJiaotong/sdradio05/playlist.m3u8",
+"kind": "hls"
+}
+],
+"qt20212230": [
+{
+"u": "https://play.kankanlive.com/live/1745231947900292.m3u8",
+"kind": "hls"
+}
+],
+"rbd264792c": [
+{
+"u": "https://play.kankanlive.com/live/1745232015441290.m3u8",
+"kind": "hls"
+}
+]
+}
