@@ -37,6 +37,33 @@ python3 server.py          # 前台启动，打印端口
 
 macOS / Windows 下 `run.sh` 里的 Chrome 参数需要自行调整，`python3 server.py` 本身跨平台。
 
+## 安卓版
+
+同一套前端和同一份 `server.py`，用 [Chaquopy](https://chaquo.com/chaquopy/) 把 CPython 打进 APK，WebView 加载 `127.0.0.1`。多源回退、m3u8 重写、限速规避这些逻辑全部原样复用，没有第二套实现。
+
+- 下载：[Releases](https://github.com/jiang-yuan-2024/radio-app/releases) 里的 `cnradio-1.0-arm64-v8a.apk`（约 15 MB）
+- 要求：Android 7.0+（minSdk 24），arm64 设备
+- 后台播放：前台服务保活，锁屏继续播，通知栏有播放/暂停
+
+自己构建（需要 JDK 17 + Android SDK，不必装 Android Studio）：
+
+```bash
+export JAVA_HOME=/path/to/jdk17
+export ANDROID_HOME=/path/to/android-sdk
+cd android
+../gradle-8.9/bin/gradle assembleRelease
+```
+
+首次构建会下载 AGP、Kotlin、Chaquopy 与 Python 3.12 目标包，约 1 GB。`keystore/*.jks` 不入库，自己生成一个即可；没有 keystore 时会自动回落到 debug 签名：
+
+```bash
+keytool -genkeypair -noprompt -keystore android/keystore/radio.jks -alias radio \
+  -keyalg RSA -keysize 2048 -validity 10000 \
+  -storepass radiocn2026 -keypass radiocn2026 -dname "CN=CNRadio"
+```
+
+`data/` 和 `static/` 只有仓库根这一份，构建时由 `syncPythonSrc` 任务同步进 `app/src/main/python`，不要手动改那边的副本。
+
 ## 工作原理
 
 ```
@@ -83,6 +110,12 @@ radio-app/
 ├── icon.svg            应用图标（源文件）
 ├── docs/
 │   └── screenshot.png  界面截图
+├── android/            安卓壳（Kotlin + Chaquopy + WebView）
+│   ├── app/src/main/java/com/radiocn/app/
+│   │   ├── MainActivity.kt      启动 Python 服务并加载 WebView
+│   │   └── PlaybackService.kt   前台服务保活 + 通知栏控制
+│   └── app/src/main/python/
+│       └── entry.py    安卓入口（server.py 由构建任务同步进来）
 ├── data/
 │   ├── stations.json   电台清单（预生成）
 │   ├── official.json   自有直连源（兜底用）

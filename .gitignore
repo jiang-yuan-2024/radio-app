@@ -10,3 +10,6 @@ __pycache__/
 
 # 本地 Chrome 配置（不在仓库内，保险起见）
 chrome-profile/
+
+# 打包产物，走 GitHub Releases 分发
+dist/

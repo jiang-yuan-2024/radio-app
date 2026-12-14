@@ -15,9 +15,11 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+BASE = os.environ.get("RADIO_BASE") or os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(BASE, "static")
 DATA = os.path.join(BASE, "data")
+# 安卓上 APK 内的 python 目录升级会被替换，收藏/音量放到应用私有目录
+STATE_DIR = os.environ.get("RADIO_STATE_DIR") or DATA
 PORT = int(os.environ.get("RADIO_PORT", "8765"))
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
@@ -72,7 +74,7 @@ def stations_view():
     return _view
 
 
-STATE_PATH = os.path.join(DATA, "state.json")
+STATE_PATH = os.path.join(STATE_DIR, "state.json")
 _state_lock = threading.Lock()
 
 
@@ -294,12 +296,20 @@ def pick_port(start):
     raise SystemExit("no free port")
 
 
-def main():
+def start_server(start=None):
+    """建好监听但不起循环，方便安卓端把 serve_forever 丢到后台线程。"""
     global PORT
+    if start:
+        PORT = int(start)
     PORT = pick_port(PORT)
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     srv.daemon_threads = True
-    print(json.dumps({"port": PORT, "count": len(stations())}), flush=True)
+    return srv, PORT
+
+
+def main():
+    srv, port = start_server()
+    print(json.dumps({"port": port, "count": len(stations())}), flush=True)
     srv.serve_forever()
 
 

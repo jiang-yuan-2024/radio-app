@@ -420,6 +420,14 @@
     $('#icoPause').classList.toggle('is-hidden', !playing);
     if (!playing) setMediaSessionPlayback('paused');
     else setMediaSessionPlayback('playing');
+    notifyNative(curStation ? curStation.name : '', playing);
+  }
+
+  // 桌面版没有这个桥，安卓壳里才有；用来更新通知栏
+  function notifyNative(name, playing) {
+    try {
+      if (window.AndroidRadio) window.AndroidRadio.nowPlaying(name || '', !!playing);
+    } catch (_) {}
   }
 
   function showNow(s, active) {
@@ -632,6 +640,12 @@
 
   /* ---------------- 启动 ---------------- */
   window.__radio = { audio, state, list: () => listCache };
+  // 安卓通知栏按钮回调到这里
+  window.__radioToggle = function () {
+    if (!curStation) return;
+    if (!audio.paused) pause();
+    else play(curStation.id);
+  };
   resizeViz();
   bind();
   boot().catch((e) => {

@@ -1,0 +1,96 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("com.chaquo.python")
+}
+
+android {
+    namespace = "com.radiocn.app"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.radiocn.app"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0"
+        // 只打 64 位，体积减半；如需支持老机型改成 "arm64-v8a", "armeabi-v7a"
+        ndk { abiFilters += "arm64-v8a" }
+    }
+
+    signingConfigs {
+        if (file("../keystore/radio.jks").exists()) {
+            create("release") {
+                storeFile = file("../keystore/radio.jks")
+                storePassword = "radiocn2026"
+                keyAlias = "radio"
+                keyPassword = "radiocn2026"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            signingConfig = file("../keystore/radio.jks").exists()
+                    ? signingConfigs.getByName("release")
+                    : signingConfigs.getByName("debug")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.12"
+        pip {}
+        pyc {
+            stdlib = true
+            src = false
+        }
+    }
+    // 默认就是 src/main/python，不用额外声明
+}
+
+dependencies {
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.webkit:webkit:1.12.1")
+}
+
+// 桌面版和安卓版共用 server.py / data / static，构建前从仓库根同步一份过来，
+// 避免在 android 目录里维护第二份数据副本。
+def appDir = rootProject.projectDir.parentFile
+
+tasks.register("syncPythonSrc", Copy) {
+    into(layout.projectDirectory.dir("src/main/python"))
+    from(appDir) { include("server.py") }
+    from(new File(appDir, "data")) {
+        include("stations.json", "official.json")
+        into("data")
+    }
+    from(new File(appDir, "static")) {
+        into("static")
+    }
+}
+
+tasks.named("preBuild") { dependsOn("syncPythonSrc") }
+
+// Chaquopy 的打包任务直接读 src/main/python，必须显式声明依赖，
+// 否则 Gradle 会报隐式依赖（读到尚未同步的副本）。
+afterEvaluate {
+    tasks.matching { t ->
+        t.name != "syncPythonSrc" && t.name.toLowerCase().contains("python")
+    }.configureEach {
+        dependsOn("syncPythonSrc")
+    }
+}

@@ -1,0 +1,16 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 签名密钥不进仓库，按下文命令自己生成
+keystore/*.jks
+
+# 构建时从仓库根同步过来的副本，单一数据源在 radio-app/data 与 radio-app/static
+app/src/main/python/data/
+app/src/main/python/static/
+app/src/main/python/server.py
