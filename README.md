@@ -12,7 +12,9 @@
 - **实时频谱** —— Web Audio 分析 + Canvas 绘制，靠本地同源代理绕过 CORS
 - **多源自动切换** —— 每个台配多条上游地址，一条挂了自动换下一条，不中断
 - **HLS 优先** —— 部分 mp3 直连会被 CDN 限速，HLS 分片走另一套通道，更稳
-- **收藏 / 最近播放 / 音量 / 睡眠定时**，状态存本地，重启不丢
+- **最近播放 / 我的收藏** 各占一栏，打开就是上次听过的那几台；收藏、播放历史、音量、睡眠定时状态存本地，重启不丢
+- **全屏播放页** —— 点底部播放条展开，大台标、上一台/下一台、收藏、音量都在一屏
+- **长列表不卡** —— 两千多个台每次只铺 60 张，滚到底部空闲时续铺，滚动时不跟渲染抢帧
 - **媒体键支持** —— Media Session API，系统播放键、耳机线控都能用
 - **零依赖部署** —— 前端只用原生 JS，hls.js 本地内置，断网也能打开界面
 
@@ -41,10 +43,16 @@ macOS / Windows 下 `run.sh` 里的 Chrome 参数需要自行调整，`python3 s
 
 同一套前端和同一份 `server.py`，用 [Chaquopy](https://chaquo.com/chaquopy/) 把 CPython 打进 APK，WebView 加载 `127.0.0.1`。多源回退、m3u8 重写、限速规避这些逻辑全部原样复用，没有第二套实现。
 
-- 下载：[Releases](https://github.com/jiang-yuan-2024/radio-app/releases) 里的 `cnradio-1.1-arm64-v8a.apk`（约 15 MB）
+- 下载：[Releases](https://github.com/jiang-yuan-2024/radio-app/releases) 里的 `cnradio-1.2-arm64-v8a.apk`（约 15 MB）
 - 要求：Android 7.0+（minSdk 24），arm64 设备
 - 后台播放：前台服务保活，锁屏继续播，通知栏有播放/暂停
-- 手机布局：屏幕宽度 ≤720px 时自动切换——侧栏收成抽屉（点左上角菜单或按返回键收起），分类变成顶部横向标签条，电台改为单列列表，一屏约 7 个台；桌面版布局完全不受影响
+- 手机布局：屏幕宽度 ≤720px 时自动切换——侧栏收成抽屉（点左上角菜单或按返回键收起），分类变成顶部横向标签条，电台改为单列紧凑列表（台标缩到桌面版的 1/4，一屏能看十一二个台）；桌面版布局完全不受影响
+- 手机上点底部播放条展开全屏播放页，向下滑动或按返回键收起
+
+<p>
+<img src="docs/mobile-list.png" width="300" alt="手机列表">
+<img src="docs/mobile-now.png" width="300" alt="手机播放页">
+</p>
 
 自己构建（需要 JDK 17 + Android SDK，不必装 Android Studio）：
 
@@ -110,7 +118,9 @@ radio-app/
 ├── build_data.py       从抓取数据生成 stations.json
 ├── icon.svg            应用图标（源文件）
 ├── docs/
-│   └── screenshot.png  界面截图
+│   ├── screenshot.png  桌面端截图
+│   ├── mobile-list.png 手机端列表
+│   └── mobile-now.png  手机端播放页
 ├── android/            安卓壳（Kotlin + Chaquopy + WebView）
 │   ├── app/src/main/java/com/radiocn/app/
 │   │   ├── MainActivity.kt      启动 Python 服务并加载 WebView

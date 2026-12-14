@@ -29,6 +29,7 @@
 
   /* ---------------- 工具 ---------------- */
   const norm = (s) => (s || '').toLowerCase().replace(/\s+/g, '');
+  const MOBILE = window.matchMedia('(max-width: 720px)');
 
   let toastTimer = 0;
   function toast(msg, warn = false) {
@@ -68,16 +69,23 @@
 
     audio.volume = state.volume;
     $('#vol').value = Math.round(state.volume * 100);
+    $('#npVol').value = Math.round(state.volume * 100);
 
     buildCats();
     updateCounts();
     $('#brandSub').textContent = `${sts.length.toLocaleString()} 个电台 · 直播`;
-    render();
+    setView(defaultView());
 
     if (state.lastId && state.byId.has(state.lastId)) {
       const s = state.byId.get(state.lastId);
       showNow(s, false);
     }
+  }
+
+  // 默认打开哪一栏：有播放记录就先看「最近播放」，什么都没有才落到全部
+  function defaultView() {
+    if (state.recent.length) return { type: 'recent' };
+    return { type: 'all' };
   }
 
   function saveState() {
@@ -117,12 +125,15 @@
         <span>${c}</span><em>${n}</em></button>`)
       .join('');
 
-    // 手机端顶部横条：全部 + 各分类
-    const chips = [['all', '', '全部', state.stations.length]]
-      .concat(list.map(([c, n]) => ['cat', c, c, n]));
+    // 手机端顶部横条：最近播放 / 收藏 / 全部 + 各分类
+    const chips = [
+      ['recent', '', '最近播放', state.recent.length],
+      ['fav', '', '我的收藏', state.favs.size],
+      ['all', '', '全部', state.stations.length],
+    ].concat(list.map(([c, n]) => ['cat', c, c, n]));
     $('#chips').innerHTML = chips
-      .map(([view, cat, label, n]) =>
-        `<button class="chip${view === 'all' ? ' active' : ''}" data-view="${view}"${cat ? ` data-cat="${cat}"` : ''}>` +
+      .map(([view, cat, label, n], i) =>
+        `<button class="chip${view === defaultView().type && !cat ? ' active' : ''}" data-view="${view}"${cat ? ` data-cat="${cat}"` : ''}>` +
         `<span>${label}</span><em>${n}</em></button>`)
       .join('');
   }
@@ -145,16 +156,51 @@
   }
 
   window.addEventListener('popstate', () => {
+    // 返回键：先收播放页，再收抽屉
+    if (npPushed) { npPushed = false; setNowPage(false, false); return; }
     if (!drawerPushed) return;
     drawerPushed = false;
     $('.sidebar').classList.remove('open');
     $('#scrim').classList.remove('show');
   });
 
+  /* ---------------- 全屏正在播放页 ---------------- */
+  let npPushed = false;
+
+  function setNowPage(open, useHistory = true) {
+    const el = $('#nowPage');
+    const isOpen = el.classList.contains('open');
+    if (open === isOpen) return;
+    el.classList.toggle('open', open);
+    el.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.classList.toggle('np-open', open);
+    if (open) {
+      if (!npPushed && useHistory) {
+        npPushed = true;
+        try { history.pushState({ np: 1 }, ''); } catch (e) { /* file:// 下可能失败 */ }
+      }
+    } else if (npPushed) {
+      npPushed = false;
+      if (useHistory) { try { history.back(); } catch (e) {} }
+    }
+  }
+
+  function openNow() {
+    if ($('.sidebar').classList.contains('open')) setDrawer(false);
+    setNowPage(true);
+  }
+
   function updateCounts() {
     $('#cAll').textContent = state.stations.length.toLocaleString();
     $('#cFav').textContent = state.favs.size;
     $('#cRecent').textContent = state.recent.length;
+    const map = { recent: state.recent.length, fav: state.favs.size, all: state.stations.length };
+    $$('#chips .chip').forEach((b) => {
+      const n = map[b.dataset.view];
+      if (n === undefined) return;
+      const em = b.querySelector('em');
+      if (em) em.textContent = n;
+    });
   }
 
   /* ---------------- 过滤 ---------------- */
@@ -186,12 +232,14 @@
   }
 
   /* ---------------- 渲染 ---------------- */
-  const PAGE = 160;
-  let rendered = 0, listCache = [];
+  // 一屏能放十几行，一次只铺 60 个，滚到底再续，2000 多个台也不卡
+  const PAGE = 60;
+  let rendered = 0, listCache = [], cardEls = new Map();
 
   function render() {
     listCache = currentList();
     rendered = 0;
+    cardEls.clear();
     const grid = $('#grid');
     grid.innerHTML = '';
     $('#viewTitle').textContent = viewTitle();
@@ -201,8 +249,8 @@
     $('#empty').hidden = !empty;
     if (empty) {
       $('#emptyText').textContent =
-        state.view.type === 'fav' ? '还没有收藏的电台，点卡片右上角的心形收藏'
-          : state.view.type === 'recent' ? '还没有播放记录'
+        state.view.type === 'fav' ? '还没有收藏的电台，点列表右边的心形收藏'
+          : state.view.type === 'recent' ? '还没有播放记录，听过的电台会自动排在这里'
             : '没有找到匹配的电台';
       return;
     }
@@ -211,89 +259,98 @@
 
   function appendPage() {
     const grid = $('#grid');
-    const frag = document.createDocumentFragment();
     const end = Math.min(rendered + PAGE, listCache.length);
-    for (let i = rendered; i < end; i++) frag.appendChild(cardEl(listCache[i], i));
-    grid.appendChild(frag);
+    if (end <= rendered) return;
+    const from = rendered;
+    let html = '';
+    for (let i = from; i < end; i += 1) html += cardHTML(listCache[i], i);
+    grid.insertAdjacentHTML('beforeend', html);
+    const kids = grid.children;
+    for (let i = from; i < end; i += 1) cardEls.set(kids[i].dataset.id, kids[i]);
     rendered = end;
   }
 
-  function cardEl(s, idx) {
-    const el = document.createElement('div');
-    el.className = 'card';
-    el.dataset.id = s.id;
-    el.style.animationDelay = `${Math.min(idx, 24) * 12}ms`;
-    if (state.playing === s.id) el.classList.add('playing');
-
+  function cardHTML(s, idx) {
+    const playing = state.playing === s.id;
     const ph = placeholder(s.name);
+    // 手机上 18px 台标放不下播放浮层、音柱，干脆不生成这些节点：
+    // 每行少一半 DOM，两千多行也不至于卡
+    const lite = MOBILE.matches;
     const cover = s.cover
       ? `<img src="${s.cover}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
       : `<div class="ph" style="background:${ph.bg}">${ph.ch}</div>`;
-
-    el.innerHTML = `
-      <div class="card-cover">
-        ${cover}
-        <div class="card-play"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i></div>
-        ${state.playing === s.id ? '<div class="eq"><span></span><span></span><span></span><span></span></div>' : ''}
-      </div>
-      <button class="card-fav ${state.favs.has(s.id) ? 'on' : ''}" title="收藏">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20s-7.5-4.7-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 3c0 4.7-7.5 9.4-7.5 9.4Z"/></svg>
-      </button>
-      <div class="card-name" title="${s.name}">${s.name}</div>
-      <div class="card-cat">${(s.cats || []).join(' · ')}${s.src === 'rb' ? ' · 网络' : ''}</div>`;
-
-    el.addEventListener('click', (e) => {
-      if (e.target.closest('.card-fav')) {
-        toggleFav(s.id);
-        return;
-      }
-      play(s.id);
-    });
-    return el;
+    return `
+      <div class="card${playing ? ' playing' : ''}" data-id="${s.id}" style="animation-delay:${Math.min(idx, 24) * 12}ms">
+        <div class="card-cover">
+          ${cover}
+          ${lite ? '' : '<div class="card-play"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i></div>'}
+          ${!lite && playing ? '<div class="eq"><span></span><span></span><span></span><span></span></div>' : ''}
+        </div>
+        <button class="card-fav ${state.favs.has(s.id) ? 'on' : ''}" title="收藏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20s-7.5-4.7-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 3c0 4.7-7.5 9.4-7.5 9.4Z"/></svg>
+        </button>
+        <div class="card-name" title="${s.name}">${s.name}</div>
+        <div class="card-cat">${(s.cats || []).join(' · ')}${s.src === 'rb' ? ' · 网络' : ''}</div>
+      </div>`;
   }
 
-  /* 滚动增量渲染 */
+  /* 滚动增量渲染：空闲时再补下一页，免得跟滚动抢帧 */
+  let pendingIdle = 0;
+  function schedulePage() {
+    if (pendingIdle) return;
+    const run = () => { pendingIdle = 0; appendPage(); };
+    if (window.requestIdleCallback) pendingIdle = requestIdleCallback(run, { timeout: 220 });
+    else pendingIdle = setTimeout(run, 60);
+  }
+
   function initScroll() {
     const content = $('.content');
     content.addEventListener('scroll', () => {
       if (rendered >= listCache.length) return;
-      if (content.scrollTop + content.clientHeight > content.scrollHeight - 700) appendPage();
+      if (content.scrollTop + content.clientHeight > content.scrollHeight - 1200) schedulePage();
     }, { passive: true });
   }
 
-  function refreshCards() {
-    const playing = state.playing;
-    $$('.card').forEach((el) => {
-      const id = el.dataset.id;
-      el.classList.toggle('playing', id === playing);
-      const fav = el.querySelector('.card-fav');
-      if (fav) fav.classList.toggle('on', state.favs.has(id));
-      const cover = el.querySelector('.card-cover');
-      if (cover) {
-        const has = !!cover.querySelector('.eq');
-        if (id === playing && !has) {
-          cover.insertAdjacentHTML('beforeend', '<div class="eq"><span></span><span></span><span></span><span></span></div>');
-        } else if (id !== playing && has) {
-          cover.querySelector('.eq').remove();
-        }
-      }
-    });
+  // 只在切歌时更新前后两张卡，别去遍历几千个节点
+  function refreshOne(id) {
+    const el = cardEls.get(id);
+    if (!el) return;
+    const playing = id === state.playing;
+    el.classList.toggle('playing', playing);
+    const fav = el.querySelector('.card-fav');
+    if (fav) fav.classList.toggle('on', state.favs.has(id));
+    if (MOBILE.matches) return; // 手机上没有音柱
+    const cover = el.querySelector('.card-cover');
+    if (!cover) return;
+    const has = !!cover.querySelector('.eq');
+    if (playing && !has) {
+      cover.insertAdjacentHTML('beforeend', '<div class="eq"><span></span><span></span><span></span><span></span></div>');
+    } else if (!playing && has) {
+      cover.querySelector('.eq').remove();
+    }
+  }
+
+  function refreshCards(prevId) {
+    if (prevId) refreshOne(prevId);
+    if (state.playing) refreshOne(state.playing);
   }
 
   /* ---------------- 收藏 ---------------- */
   function toggleFav(id) {
+    if (!id) return;
     if (state.favs.has(id)) {
       state.favs.delete(id);
       toast('已取消收藏');
     } else {
       state.favs.add(id);
-      toast('已加入收藏');
+      toast('已加入收藏，在「我的收藏」里能找到');
     }
     updateCounts();
-    refreshCards();
+    refreshOne(id);
     $('#favBtn').classList.toggle('on', state.favs.has(state.playing));
-    saveState();
+    $('#npFav').classList.toggle('on', state.favs.has(id));
     if (state.view.type === 'fav') render();
+    saveState();
   }
 
   /* ---------------- 播放 ---------------- */
@@ -338,11 +395,12 @@
     if (!s) return;
     if (state.playing === id && !audio.paused) { pause(); return; }
 
+    const prevId = state.playing;
     curStation = s;
     state.playing = id;
     state.lastId = id;
     showNow(s, true);
-    refreshCards();
+    refreshCards(prevId);
     setPlayingIcon(false);
     curSources = buildSources(s);
     curIdx = 0;
@@ -449,11 +507,16 @@
   function setLoading(on) {
     $('#spinner').classList.toggle('is-hidden', !on);
     $('#playBtn').classList.toggle('loading', on);
+    $('#npSpinner').classList.toggle('is-hidden', !on);
+    $('#npPlay').classList.toggle('loading', on);
   }
 
   function setPlayingIcon(playing) {
     $('#icoPlay').classList.toggle('is-hidden', playing);
     $('#icoPause').classList.toggle('is-hidden', !playing);
+    $('#npIcoPlay').classList.toggle('is-hidden', playing);
+    $('#npIcoPause').classList.toggle('is-hidden', !playing);
+    $('#nowPage').classList.toggle('is-playing', playing);
     if (!playing) setMediaSessionPlayback('paused');
     else setMediaSessionPlayback('playing');
     notifyNative(curStation ? curStation.name : '', playing);
@@ -466,16 +529,29 @@
     } catch (_) {}
   }
 
+  function coverHTML(s) {
+    if (s.cover) return `<img src="${s.cover}" alt="">`;
+    const ph = placeholder(s.name);
+    return `<div class="ph" style="background:${ph.bg}">${ph.ch}</div>`;
+  }
+
   function showNow(s, active) {
-    const cov = $('#nowCover');
-    cov.innerHTML = s.cover
-      ? `<img src="${s.cover}" alt="">`
-      : `<div class="ph" style="background:${placeholder(s.name).bg};width:100%;height:100%;display:grid;place-items:center;font-weight:700;font-size:20px;color:rgba(255,255,255,.9)">${placeholder(s.name).ch}</div>`;
+    $('#nowCover').innerHTML = coverHTML(s);
     $('#nowName').textContent = s.name;
     $('#nowMeta').textContent = active
       ? `${(s.cats || []).join(' · ')} · 直播中`
       : `${(s.cats || []).join(' · ')} · 上次收听`;
     $('#favBtn').classList.toggle('on', state.favs.has(s.id));
+
+    // 全屏播放页
+    $('#npCover').innerHTML = coverHTML(s);
+    $('#npName').textContent = s.name;
+    $('#npMeta').textContent = `${(s.cats || []).join(' · ')}${s.src === 'rb' ? ' · 网络电台' : ' · FM 直播'}`;
+    $('#npFav').classList.toggle('on', state.favs.has(s.id));
+    const bg = $('#npBg');
+    bg.style.backgroundImage = s.cover
+      ? `url("${s.cover}")`
+      : placeholder(s.name).bg;
   }
 
   /* ---------------- 频谱 ---------------- */
@@ -520,7 +596,9 @@
     audio.volume = state.volume;
     audio.muted = state.volume === 0;
     $('#vol').value = Math.round(state.volume * 100);
+    $('#npVol').value = Math.round(state.volume * 100);
     $('#muteBtn').classList.toggle('on', state.volume === 0);
+    $('#npMute').classList.toggle('on', state.volume === 0);
     saveState();
   }
 
@@ -594,6 +672,53 @@
     });
     $('#menuBtn').addEventListener('click', () => setDrawer(!$('.sidebar').classList.contains('open')));
     $('#scrim').addEventListener('click', () => setDrawer(false));
+
+    // 列表点击走事件委托，几千行也不用挂几千个监听
+    $('#grid').addEventListener('click', (e) => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      if (e.target.closest('.card-fav')) { toggleFav(card.dataset.id); return; }
+      play(card.dataset.id);
+    });
+
+    // 全屏播放页
+    $('#nowOpen').addEventListener('click', openNow);
+    $('#npClose').addEventListener('click', () => setNowPage(false));
+    $('#npPlay').addEventListener('click', togglePlay);
+    $('#npPrev').addEventListener('click', () => step(-1));
+    $('#npNext').addEventListener('click', () => step(1));
+    $('#npFav').addEventListener('click', () => toggleFav(state.playing));
+    $('#npRand').addEventListener('click', () => {
+      const list = listCache.length ? listCache : state.stations;
+      if (!list.length) return;
+      const pick = list[Math.floor(Math.random() * list.length)];
+      play(pick.id);
+      toast(`随机播放：${pick.name}`);
+    });
+    $('#npVol').addEventListener('input', (e) => setVolume(+e.target.value / 100));
+    $('#npMute').addEventListener('click', () => setVolume(state.volume > 0 ? 0 : 0.8));
+    $('#npSleep').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const p = $('#sleepPop');
+      p.hidden = !p.hidden;
+    });
+
+    // 手机上向下滑动手感：滑过 70px 收起
+    let ty = 0, tx = 0, tracking = false;
+    const npEl = $('#nowPage');
+    npEl.addEventListener('touchstart', (e) => {
+      if (!npEl.classList.contains('open') || e.touches.length !== 1) return;
+      if (e.target.closest('input, button')) { tracking = false; return; }
+      tracking = true;
+      ty = e.touches[0].clientY;
+      tx = e.touches[0].clientX;
+    }, { passive: true });
+    npEl.addEventListener('touchend', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      if (t.clientY - ty > 70 && Math.abs(t.clientX - tx) < 60) setNowPage(false);
+    }, { passive: true });
     $('#sortSeg').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -649,7 +774,9 @@
       $('#sleepPop').hidden = true;
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#sleepPop') && !e.target.closest('#sleepBtn')) $('#sleepPop').hidden = true;
+      if (!e.target.closest('#sleepPop') && !e.target.closest('#sleepBtn') && !e.target.closest('#npSleep')) {
+        $('#sleepPop').hidden = true;
+      }
     });
 
     audio.addEventListener('error', () => {
@@ -661,7 +788,7 @@
     audio.addEventListener('stalled', () => setLoading(true));
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') setDrawer(false);
+      if (e.key === 'Escape') { setNowPage(false); setDrawer(false); }
       if (e.target.tagName === 'INPUT') {
         if (e.key === 'Escape') e.target.blur();
         return;
@@ -673,6 +800,8 @@
     });
 
     window.addEventListener('resize', resizeViz);
+    // 横竖屏切换时卡片结构不同，重铺一次
+    if (MOBILE.addEventListener) MOBILE.addEventListener('change', () => render());
     initScroll();
   }
 

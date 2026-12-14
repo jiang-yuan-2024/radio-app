@@ -90,14 +90,15 @@
 <div class="player" id="player">
   <canvas id="viz" class="viz"></canvas>
   <div class="player-inner">
-    <div class="now">
+    <div class="now" id="nowOpen" role="button" tabindex="0" aria-label="展开正在播放">
       <div class="now-cover" id="nowCover">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="9" width="16" height="11" rx="2.5"/><circle cx="9" cy="14.5" r="2"/><path d="m6.5 9 10-4.5"/></svg>
       </div>
       <div class="now-text">
         <div class="now-name" id="nowName">未播放</div>
-        <div class="now-meta" id="nowMeta">从左侧挑一个电台开始</div>
+        <div class="now-meta" id="nowMeta">点这里展开播放页</div>
       </div>
+      <svg class="now-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m7 14 5-5 5 5"/></svg>
     </div>
 
     <div class="transport">
@@ -133,6 +134,64 @@
 </div>
 
 <div class="scrim" id="scrim"></div>
+
+<!-- 全屏「正在播放」 -->
+<div class="nowpage" id="nowPage" aria-hidden="true">
+  <div class="np-bg" id="npBg"></div>
+  <div class="np-wrap">
+    <header class="np-head">
+      <button class="np-icon" id="npClose" aria-label="收起">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 10 6 6 6-6"/></svg>
+      </button>
+      <div class="np-kicker">正在播放</div>
+      <button class="np-icon" id="npSleep" aria-label="睡眠定时">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+    </header>
+
+    <div class="np-main">
+      <div class="np-cover" id="npCover">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="4" y="9" width="16" height="11" rx="2.5"/><circle cx="9" cy="14.5" r="2"/><path d="m6.5 9 10-4.5"/></svg>
+      </div>
+      <div class="np-info">
+        <div class="np-live" id="npLive"><i></i>直播中</div>
+        <h2 class="np-name" id="npName">未播放</h2>
+        <div class="np-meta" id="npMeta">挑一个电台开始收听</div>
+      </div>
+      <div class="np-tools">
+        <button class="np-chip" id="npFav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7.5-4.7-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 3c0 4.7-7.5 9.4-7.5 9.4Z"/></svg>
+          <span>收藏</span>
+        </button>
+        <button class="np-chip" id="npRand">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h3.5l9 10H20M4 17h3.5l2.2-2.5M14 9.5 16.5 7H20"/><path d="m17.5 4.5 2.5 2.5-2.5 2.5"/></svg>
+          <span>随便听听</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="np-transport">
+      <button class="np-btn" id="npPrev" aria-label="上一个台">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 6h2v12H7zM19 6v12l-9-6z"/></svg>
+      </button>
+      <button class="np-btn play" id="npPlay" aria-label="播放 / 暂停">
+        <svg id="npIcoPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <svg id="npIcoPause" class="is-hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 5.5h3.2v13H7.5zM13.3 5.5h3.2v13h-3.2z"/></svg>
+        <span class="spinner is-hidden" id="npSpinner"></span>
+      </button>
+      <button class="np-btn" id="npNext" aria-label="下一个台">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 6h2v12h-2zM5 6v12l9-6z"/></svg>
+      </button>
+    </div>
+
+    <div class="np-foot">
+      <button class="np-icon vol-ico" id="npMute" aria-label="静音">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 5.5 6.5 9H4v6h2.5L11 18.5z"/><path d="M15 9.2a3.8 3.8 0 0 1 0 5.6M17.6 6.6a7.4 7.4 0 0 1 0 10.8"/></svg>
+      </button>
+      <input id="npVol" type="range" min="0" max="100" value="80" aria-label="音量">
+    </div>
+  </div>
+</div>
 
 <div class="sleep-pop" id="sleepPop" hidden>
   <div class="sleep-title">睡眠定时</div>
