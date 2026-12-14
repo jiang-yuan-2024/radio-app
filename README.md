@@ -101,7 +101,14 @@ keytool -genkeypair -noprompt -keystore android/keystore/radio.jks -alias radio 
 - 蜻蜓 FM 的分类频道接口（主力，覆盖省市县级频率）
 - [radio-browser.info](https://www.radio-browser.info/) 的中国区电台（补充网络台与独立电台）
 
-`data/official.json` 收录了约 160 个电台的自有 CDN 直连地址，作为蜻蜓线路全挂时的兜底，日常播放不会用到。
+`data/official.json` 收录了 346 个电台的 390 条直连地址，作为蜻蜓线路全挂时的兜底，日常播放不会用到。这些地址来自三方实测可播的公开清单（[china-radio](https://github.com/haoweigem/china-radio)、[xiandial](https://github.com/podcatcher962/xiandial)）与电台自有 CDN，按台名严格匹配并入，并逐条验证过 m3u8 与首个分片：
+
+- 央广 / 央视官方分发 87 条（`satellitepull.cnr.cn`、`ngcdn*.cnr.cn`）
+- 喜马拉雅 CDN 57 条（`live.xmcdn.com`，裸 AAC 分片，hls.js 可直接解）
+- 蜻蜓 CDN 59 条（与主线路不同节点，作二级兜底）
+- 地方台自有 / 省台融媒 19 条（`sxrtv`、`hebyun`、`iqilu`、`hndt` 等）
+
+匹配只认严格同名（含「央广·」「CNR-」等前缀归一），不做子串模糊匹配——宁可漏，不可串台。
 
 重新生成清单：
 
@@ -129,7 +136,7 @@ radio-app/
 │       └── entry.py    安卓入口（server.py 由构建任务同步进来）
 ├── data/
 │   ├── stations.json   电台清单（预生成）
-│   ├── official.json   自有直连源（兜底用）
+│   ├── official.json   直连兜底源（346 台 / 390 条）
 │   ├── qtfm.json       接口快照
 │   └── state.json      收藏/播放历史/音量（运行时生成，已忽略）
 └── static/
