@@ -18,6 +18,8 @@
     playing: null,
     sleepMin: 0,
     sleepAt: 0,
+    custom: [],   // 用户自己加的电台
+    hidden: [],   // 被删掉的内置电台 id
   };
 
   const audio = new Audio();
@@ -55,17 +57,28 @@
   }
 
   /* ---------------- 数据 ---------------- */
+  let baseStations = []; // 接口返回的原始电台，删除/恢复都以它为基准重算
+
+  // 全量列表 = 自定义台（排前面） + 内置台（去掉隐藏的）
+  function rebuildStations() {
+    const hidden = new Set(state.hidden);
+    state.stations = state.custom.concat(baseStations.filter((s) => !hidden.has(s.id)));
+    state.byId = new Map(state.stations.map((s) => [s.id, s]));
+  }
+
   async function boot() {
     const [sts, st] = await Promise.all([
       fetch('/api/stations').then((r) => r.json()),
       fetch('/api/state').then((r) => r.json()).catch(() => ({})),
     ]);
-    state.stations = sts;
-    sts.forEach((s) => state.byId.set(s.id, s));
+    baseStations = sts;
     state.favs = new Set(st.favorites || []);
     state.recent = st.history || [];
     state.volume = typeof st.volume === 'number' ? st.volume : 0.8;
     state.lastId = st.lastId || null;
+    state.custom = Array.isArray(st.custom) ? st.custom : [];
+    state.hidden = Array.isArray(st.hidden) ? st.hidden : [];
+    rebuildStations();
 
     audio.volume = state.volume;
     $('#vol').value = Math.round(state.volume * 100);
@@ -73,7 +86,8 @@
 
     buildCats();
     updateCounts();
-    $('#brandSub').textContent = `${sts.length.toLocaleString()} 个电台 · 直播`;
+    updateRestoreBtn();
+    updateBrand();
     setView(defaultView());
 
     if (state.lastId && state.byId.has(state.lastId)) {
@@ -99,6 +113,8 @@
           history: state.recent,
           volume: state.volume,
           lastId: state.lastId,
+          custom: state.custom,
+          hidden: state.hidden,
         }),
       }).catch(() => {});
     }, 350);
@@ -135,7 +151,19 @@
       .map(([view, cat, label, n], i) =>
         `<button class="chip${view === defaultView().type && !cat ? ' active' : ''}" data-view="${view}"${cat ? ` data-cat="${cat}"` : ''}>` +
         `<span>${label}</span><em>${n}</em></button>`)
-      .join('');
+      .join('') +
+      `<button class="chip chip-add" data-view="add"><span>＋ 添加电台</span></button>`;
+  }
+
+  function updateBrand() {
+    $('#brandSub').textContent = `${state.stations.length.toLocaleString()} 个电台 · 直播`;
+  }
+
+  // 隐藏台恢复按钮：有隐藏项才显示
+  function updateRestoreBtn() {
+    const n = state.hidden.length;
+    $('#restoreBtn').hidden = n === 0;
+    $('#hiddenCount').textContent = n;
   }
 
   /* ---------------- 手机抽屉 ---------------- */
@@ -359,6 +387,143 @@
     saveState();
   }
 
+  /* ---------------- 自定义电台 / 删除 ---------------- */
+  function stopPlayback() {
+    clearTimeout(watchdog);
+    destroyHls();
+    curSources = []; curIdx = 0; curStation = null;
+    audio.pause();
+    audio.removeAttribute('src');
+    try { audio.load(); } catch (_) {}
+    state.playing = null;
+    state.lastId = null;
+    setLoading(false);
+    setPlayingIcon(false);
+    $('#nowName').textContent = '未播放';
+    $('#nowMeta').textContent = '点这里展开播放页';
+    $('#favBtn').classList.remove('on');
+    if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; } catch (_) {} }
+    setNowPage(false);
+  }
+
+  function deleteStation(id) {
+    const s = state.byId.get(id);
+    if (!s) return;
+    if (s.src === 'user') {
+      state.custom = state.custom.filter((x) => x.id !== id);
+    } else if (!state.hidden.includes(id)) {
+      state.hidden.push(id);
+    }
+    state.favs.delete(id);
+    state.recent = state.recent.filter((x) => x !== id);
+    if (state.playing === id) stopPlayback();
+    rebuildStations();
+    buildCats();
+    // 分类被删空了就回全部（catList 要在 buildCats 之后才是最新的）
+    if (state.view.type === 'cat' && !catList.some(([c]) => c === state.view.cat)) {
+      state.view = { type: 'all' };
+    }
+    updateCounts();
+    updateRestoreBtn();
+    updateBrand();
+    markActive();
+    render();
+    saveState();
+    toast(`已删除「${s.name}」`);
+  }
+
+  // 只删最近播放记录，电台本身留着
+  function removeRecent(id) {
+    const s = state.byId.get(id);
+    state.recent = state.recent.filter((x) => x !== id);
+    updateCounts();
+    if (state.view.type === 'recent') render();
+    saveState();
+    toast(`已从最近播放移除${s ? '「' + s.name + '」' : ''}`);
+  }
+
+  function restoreHidden() {
+    const n = state.hidden.length;
+    if (!n) return;
+    state.hidden = [];
+    rebuildStations();
+    buildCats();
+    updateCounts();
+    updateRestoreBtn();
+    updateBrand();
+    markActive();
+    render();
+    saveState();
+    toast(`已恢复 ${n} 个电台`);
+  }
+
+  function addCustom(name, url) {
+    const isHls = /\.m3u8(\?|#|$)/i.test(url);
+    const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    state.custom.unshift({
+      id,
+      name,
+      cats: ['自定义'],
+      cover: '',
+      desc: '自定义电台',
+      src: 'user',
+      hls: '',
+      ups: [],
+      off: [{ u: url, kind: isHls ? 'hls' : 'audio' }],
+    });
+    rebuildStations();
+    buildCats();
+    updateCounts();
+    updateBrand();
+    setView({ type: 'cat', cat: '自定义' });
+    play(id);
+    saveState();
+  }
+
+  /* ---------------- 动作表（长按）/ 添加弹窗 ---------------- */
+  let sheetId = null;
+
+  function openSheet(id) {
+    const s = state.byId.get(id);
+    if (!s) return;
+    sheetId = id;
+    $('#sheetName').textContent = s.name;
+    // 「最近播放」视图里除了删台，还多一条只删记录的选项
+    $('#actRecent').hidden = !(state.view.type === 'recent' && !state.q);
+    $('#actDelete').textContent = s.src === 'user' ? '删除自定义电台' : '删除电台';
+    $('#sheet').hidden = false;
+  }
+
+  function closeSheet() {
+    $('#sheet').hidden = true;
+    sheetId = null;
+  }
+
+  function openAddModal() {
+    $('#addName').value = '';
+    $('#addUrl').value = '';
+    $('#addModal').hidden = false;
+    setTimeout(() => $('#addName').focus(), 60);
+  }
+
+  function closeAddModal() {
+    $('#addModal').hidden = true;
+  }
+
+  function submitAdd() {
+    const name = $('#addName').value.trim();
+    const url = $('#addUrl').value.trim();
+    if (!name) { toast('请填写电台名称', true); $('#addName').focus(); return; }
+    if (!/^https?:\/\//i.test(url)) { toast('流地址需以 http:// 或 https:// 开头', true); $('#addUrl').focus(); return; }
+    if (state.custom.some((s) => s.off && s.off[0] && s.off[0].u === url)) {
+      toast('这个流地址已经添加过了', true);
+      return;
+    }
+    closeAddModal();
+    addCustom(name, url);
+    toast(`已添加「${name}」，正在尝试播放…`);
+  }
+
   /* ---------------- 播放 ---------------- */
   function destroyHls() {
     if (hls) { try { hls.destroy(); } catch (_) {} hls = null; }
@@ -552,7 +717,8 @@
     // 全屏播放页
     $('#npCover').innerHTML = coverHTML(s);
     $('#npName').textContent = s.name;
-    $('#npMeta').textContent = `${(s.cats || []).join(' · ')}${s.src === 'rb' ? ' · 网络电台' : ' · FM 直播'}`;
+    const kindLabel = s.src === 'user' ? '' : s.src === 'rb' ? ' · 网络电台' : ' · FM 直播';
+    $('#npMeta').textContent = `${(s.cats || []).join(' · ')}${kindLabel}`;
     $('#npFav').classList.toggle('on', state.favs.has(s.id));
     const bg = $('#npBg');
     bg.style.backgroundImage = s.cover
@@ -674,7 +840,96 @@
     $('#chips').addEventListener('click', (e) => {
       const b = e.target.closest('.chip');
       if (!b) return;
+      if (b.dataset.view === 'add') { openAddModal(); return; }
       setView(b.dataset.cat ? { type: 'cat', cat: b.dataset.cat } : { type: b.dataset.view });
+    });
+    $('#addBtn').addEventListener('click', () => { setDrawer(false); openAddModal(); });
+    $('#restoreBtn').addEventListener('click', restoreHidden);
+
+    // 长按卡片（移动端按住 / 桌面按住或右键）弹出操作表
+    let pressTimer = 0, pressStart = null, pressClickGuard = 0;
+
+    function cancelPress() {
+      clearTimeout(pressTimer);
+      pressTimer = 0;
+      pressStart = null;
+    }
+
+    function startPress(card, x, y) {
+      cancelPress();
+      pressStart = { x, y };
+      pressTimer = setTimeout(() => {
+        pressTimer = 0;
+        // 标记一下，松手时那下 click 会落在遮罩上，需要拦掉
+        pressClickGuard = performance.now() + 1500;
+        if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+        openSheet(card.dataset.id);
+      }, 520);
+    }
+
+    const grid = $('#grid');
+    grid.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { cancelPress(); return; }
+      const card = e.target.closest('.card');
+      if (!card || e.target.closest('.card-fav')) { cancelPress(); return; }
+      const t = e.touches[0];
+      startPress(card, t.clientX, t.clientY);
+    }, { passive: true });
+    grid.addEventListener('touchmove', (e) => {
+      if (!pressTimer || !pressStart) return;
+      const t = e.touches[0];
+      if (Math.abs(t.clientX - pressStart.x) > 10 || Math.abs(t.clientY - pressStart.y) > 10) cancelPress();
+    }, { passive: true });
+    grid.addEventListener('touchend', cancelPress, { passive: true });
+    grid.addEventListener('touchcancel', cancelPress, { passive: true });
+
+    grid.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || e.target.closest('.card-fav')) return;
+      const card = e.target.closest('.card');
+      if (!card) return;
+      startPress(card, e.clientX, e.clientY);
+    });
+    grid.addEventListener('mousemove', (e) => {
+      if (!pressTimer || !pressStart) return;
+      if (Math.abs(e.clientX - pressStart.x) > 10 || Math.abs(e.clientY - pressStart.y) > 10) cancelPress();
+    });
+    grid.addEventListener('mouseup', cancelPress);
+    grid.addEventListener('mouseleave', cancelPress);
+    grid.addEventListener('contextmenu', (e) => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      e.preventDefault();
+      cancelPress();
+      openSheet(card.dataset.id);
+    });
+
+    // 长按弹层弹出后，松手那一下 click 会落在遮罩上把弹层关掉。
+    // 只吞这一次、且只吞打中遮罩的 click，不能误伤弹层里的按钮
+    document.addEventListener('click', (e) => {
+      if (!pressClickGuard) return;
+      const fresh = performance.now() < pressClickGuard;
+      pressClickGuard = 0;
+      if (!fresh || !e.target.closest('.sheet-mask')) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    $('#sheet').addEventListener('click', (e) => {
+      if (e.target.closest('[data-close]')) { closeSheet(); return; }
+      const id = sheetId;
+      if (e.target.closest('#actRecent')) { closeSheet(); if (id) removeRecent(id); return; }
+      if (e.target.closest('#actDelete')) { closeSheet(); if (id) deleteStation(id); }
+    });
+
+    $('#addModal').addEventListener('click', (e) => {
+      if (e.target.closest('[data-close]')) closeAddModal();
+    });
+    $('#addSave').addEventListener('click', submitAdd);
+    $('#addName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); $('#addUrl').focus(); }
+    });
+    $('#addUrl').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitAdd(); }
     });
     $('#menuBtn').addEventListener('click', () => setDrawer(!$('.sidebar').classList.contains('open')));
     $('#scrim').addEventListener('click', () => setDrawer(false));
@@ -794,7 +1049,11 @@
     audio.addEventListener('stalled', () => setLoading(true));
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { setNowPage(false); setDrawer(false); }
+      if (e.key === 'Escape') {
+        if (!$('#addModal').hidden) { closeAddModal(); return; }
+        if (!$('#sheet').hidden) { closeSheet(); return; }
+        setNowPage(false); setDrawer(false);
+      }
       if (e.target.tagName === 'INPUT') {
         if (e.key === 'Escape') e.target.blur();
         return;
@@ -811,13 +1070,14 @@
     initScroll();
   }
 
-  function setView(v) {
-    state.view = v;
+  function markActive() {
+    const v = state.view;
     $$('#navMain .nav-item').forEach((b) => b.classList.toggle('active', v.type === b.dataset.view));
     $$('#navCats .nav-item').forEach((b) => b.classList.toggle('active', v.type === 'cat' && v.cat === b.dataset.cat));
 
     const strip = $('#chips');
     $$('#chips .chip').forEach((b) => {
+      if (b.dataset.view === 'add') { b.classList.remove('active'); return; }
       const on = v.type === 'cat'
         ? (b.dataset.view === 'cat' && b.dataset.cat === v.cat)
         : (b.dataset.view === v.type);
@@ -832,7 +1092,11 @@
         }
       }
     });
+  }
 
+  function setView(v) {
+    state.view = v;
+    markActive();
     $('.content').scrollTop = 0;
     render();
   }

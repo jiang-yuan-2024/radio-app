@@ -44,8 +44,19 @@
     <div class="side-title">分类</div>
     <nav class="nav cats" id="navCats"></nav>
 
+    <div class="side-tools">
+      <button class="tool-btn" id="addBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>添加自定义电台</span>
+      </button>
+      <button class="tool-btn" id="restoreBtn" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10a8 8 0 1 1 2.3 6.3"/><path d="M4 5v5h5"/></svg>
+        <span>恢复已隐藏的电台 (<i id="hiddenCount">0</i>)</span>
+      </button>
+    </div>
+
     <div class="side-foot">
-      <div class="tip">空格 播放/暂停 · <kbd>/</kbd> 搜索</div>
+      <div class="tip">空格 播放/暂停 · <kbd>/</kbd> 搜索 · 长按电台可删除</div>
     </div>
   </aside>
 
@@ -206,6 +217,38 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- 长按动作表 -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-mask" data-close></div>
+  <div class="sheet-body" role="dialog" aria-label="电台操作">
+    <div class="sheet-name" id="sheetName"></div>
+    <button class="sheet-act" id="actRecent" hidden>从最近播放移除</button>
+    <button class="sheet-act danger" id="actDelete">删除电台</button>
+    <button class="sheet-act cancel" data-close>取消</button>
+  </div>
+</div>
+
+<!-- 添加自定义电台 -->
+<div class="modal" id="addModal" hidden>
+  <div class="modal-mask" data-close></div>
+  <div class="modal-card" role="dialog" aria-label="添加自定义电台">
+    <h3>添加自定义电台</h3>
+    <label class="field">
+      <span>电台名称</span>
+      <input id="addName" type="text" placeholder="例如：本地交通台" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="field">
+      <span>流地址</span>
+      <input id="addUrl" type="url" placeholder="https://…/stream.m3u8 或 …/live.mp3" autocomplete="off" spellcheck="false">
+    </label>
+    <p class="modal-hint">支持 HLS（.m3u8）和 MP3 / AAC 直连地址，只保存在本机。</p>
+    <div class="modal-acts">
+      <button class="btn-ghost" data-close>取消</button>
+      <button class="btn-primary" id="addSave">添加并播放</button>
+    </div>
+  </div>
+</div>
 
 <script src="/vendor/hls.min.js"></script>
 <script src="/app.js"></script>

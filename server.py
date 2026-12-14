@@ -192,9 +192,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def _stream_proxy(self, sid, direct=""):
         st = next((s for s in stations() if s["id"] == sid), None)
-        if not st:
+        # 自定义电台不在 stations.json 里，只有前端传来的 direct 地址
+        if not st and not direct:
             return self._send(404, b"no such station")
-        ups = st.get("ups") or []
+        ups = list((st or {}).get("ups") or [])
         if direct:
             ups = [direct] + [u for u in ups if u != direct]
         if not ups:
@@ -245,9 +246,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def hls_proxy(self, sid, target):
         st = next((s for s in stations() if s["id"] == sid), None)
-        if not st:
-            return self._send(404, b"no such station")
-        url = target or st.get("hls")
+        url = target or (st or {}).get("hls")
         if not url:
             return self._send(404, b"no hls source")
 

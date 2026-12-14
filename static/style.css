@@ -763,6 +763,114 @@ body.np-open .sleep-pop {
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.warn { border-color: rgba(255, 140, 60, .5); }
 
+/* ============ 侧栏工具按钮 ============ */
+.side-tools {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 0 8px;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.tool-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  border: 1px dashed var(--line-strong);
+  text-align: left;
+  transition: all .16s var(--ease);
+}
+.tool-btn:hover { color: var(--accent); border-color: rgba(255, 180, 84, .42); background: var(--accent-soft); }
+.tool-btn:active { transform: scale(.98); }
+.tool-btn svg { width: 15px; height: 15px; flex: 0 0 15px; opacity: .85; }
+.tool-btn i { font-style: normal; }
+
+.chip-add { color: var(--text-dim); border-style: dashed; }
+.chip-add:active { color: var(--accent); border-color: rgba(255, 180, 84, .42); }
+
+/* ============ 长按动作表 ============ */
+.sheet {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet-mask { position: absolute; inset: 0; background: rgba(0, 0, 0, .62); }
+.sheet-body {
+  position: relative;
+  width: min(380px, calc(100% - 24px));
+  margin-bottom: 22px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 26px 70px -20px rgba(0, 0, 0, .95);
+  animation: sheetUp .18s var(--ease);
+}
+@keyframes sheetUp { from { opacity: 0; transform: translateY(14px); } }
+.sheet-name {
+  padding: 10px 12px 8px;
+  font-size: 12.5px; color: var(--text-mute);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sheet-act {
+  display: block; width: 100%;
+  margin-top: 6px; padding: 12px;
+  border-radius: 11px;
+  font-size: 14.5px; text-align: center;
+  color: var(--text);
+  background: rgba(255, 255, 255, .045);
+  transition: background .15s var(--ease);
+}
+.sheet-act:hover, .sheet-act:active { background: rgba(255, 255, 255, .09); }
+.sheet-act.danger { color: #ff7373; background: rgba(255, 107, 107, .1); }
+.sheet-act.danger:hover, .sheet-act.danger:active { background: rgba(255, 107, 107, .17); }
+.sheet-act.cancel { color: var(--text-dim); background: transparent; font-size: 13.5px; }
+.sheet-act.cancel:hover { background: rgba(255, 255, 255, .05); }
+
+/* ============ 添加电台弹窗 ============ */
+.modal {
+  position: fixed; inset: 0; z-index: 85;
+  display: grid; place-items: center;
+  padding: 16px;
+}
+.modal-mask { position: absolute; inset: 0; background: rgba(0, 0, 0, .68); }
+.modal-card {
+  position: relative;
+  width: min(400px, 100%);
+  padding: 20px 20px 18px;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .95);
+  animation: modalIn .18s var(--ease);
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.modal-card h3 { font-size: 16px; font-weight: 650; margin-bottom: 16px; }
+.field { display: block; margin-bottom: 12px; }
+.field span { display: block; margin-bottom: 6px; font-size: 12px; color: var(--text-dim); }
+.field input {
+  display: block; width: 100%; height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line-strong);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color .15s;
+  user-select: text;
+}
+.field input::placeholder { color: var(--text-mute); }
+.field input:focus { border-color: rgba(255, 180, 84, .55); }
+.modal-hint { font-size: 11.5px; color: var(--text-mute); line-height: 1.5; }
+.modal-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.modal-acts button { height: 38px; padding: 0 16px; border-radius: 10px; font-size: 13.5px; }
+.btn-ghost { color: var(--text-dim); background: rgba(255, 255, 255, .05); }
+.btn-ghost:hover { color: var(--text); background: rgba(255, 255, 255, .09); }
+.btn-primary {
+  color: #1a1206; font-weight: 600;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.btn-primary:hover { filter: brightness(1.06); }
+
 /* ============ 移动端专用组件（桌面隐藏） ============ */
 .menu-btn { display: none; }
 
@@ -815,11 +923,11 @@ body.np-open .sleep-pop {
     --player-h: 82px;
   }
 
-  /* 抽屉 */
+  /* 抽屉：高度让出底部播放条，否则「添加电台」会被盖住 */
   .sidebar {
     position: fixed;
     z-index: 60;
-    top: 0; bottom: 0; left: 0;
+    top: 0; bottom: var(--player-h); left: 0;
     width: var(--sidebar);
     flex: none;
     padding-top: calc(16px + env(safe-area-inset-top));
@@ -847,6 +955,9 @@ body.np-open .sleep-pop {
   .brand { padding: 0 8px 16px; }
   .brand-text p { font-size: 11px; }
   .side-foot { display: none; }
+  .side-tools { padding: 8px 0 4px; }
+  .sheet-body { margin-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .field input { font-size: 16px; }
 
   /* 主区 */
   .main { width: 100%; }
