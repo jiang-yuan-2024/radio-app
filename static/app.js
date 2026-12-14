@@ -205,18 +205,23 @@
 
   /* ---------------- 过滤 ---------------- */
   function currentList() {
-    let list = state.stations;
     const v = state.view;
-    if (v.type === 'fav') list = list.filter((s) => state.favs.has(s.id));
-    else if (v.type === 'recent') list = state.recent.map((id) => state.byId.get(id)).filter(Boolean);
-    else if (v.type === 'cat') list = list.filter((s) => (s.cats || []).includes(v.cat));
-
     const q = norm(state.q);
+    let list = state.stations;
+
+    // 有关键词就搜全站，免得人在「最近播放」里搜半天以为没这个台
     if (q) {
       list = list.filter(
         (s) => norm(s.name).includes(q) || (s.cats || []).some((c) => norm(c).includes(q)) || norm(s.desc).includes(q)
       );
+    } else if (v.type === 'fav') {
+      list = list.filter((s) => state.favs.has(s.id));
+    } else if (v.type === 'recent') {
+      list = state.recent.map((id) => state.byId.get(id)).filter(Boolean);
+    } else if (v.type === 'cat') {
+      list = list.filter((s) => (s.cats || []).includes(v.cat));
     }
+
     if (state.sort === 'name') {
       list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'));
     }
@@ -224,6 +229,7 @@
   }
 
   function viewTitle() {
+    if (state.q) return `搜索「${state.q}」`;
     const v = state.view;
     if (v.type === 'fav') return '我的收藏';
     if (v.type === 'recent') return '最近播放';
