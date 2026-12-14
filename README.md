@@ -116,6 +116,15 @@ keytool -genkeypair -noprompt -keystore android/keystore/radio.jks -alias radio 
 python3 build_data.py      # 合并 data/qtfm.json 与 radio-browser 数据
 ```
 
+补充分直连源：
+
+```bash
+python3 tools/merge_official.py candidates.json --dry-run   # 先看匹配到哪些
+python3 tools/merge_official.py candidates.json             # 测活后写入
+```
+
+候选清单是 `[{"n": "台名", "u": "流地址"}]` 的数组。脚本会做台名严格匹配、跳过已有源、逐条验证 m3u8 与首个分片，只追加不覆盖。
+
 ## 目录结构
 
 ```
@@ -123,6 +132,8 @@ radio-app/
 ├── run.sh              启动器：拉起服务 + 打开 Chrome 应用窗口
 ├── server.py           本地服务：静态文件 / JSON API / 音频与 HLS 代理
 ├── build_data.py       从抓取数据生成 stations.json
+├── tools/
+│   └── merge_official.py  合并外部清单的直连源（匹配 + 测活 + 只追加）
 ├── icon.svg            应用图标（源文件）
 ├── docs/
 │   ├── screenshot.png  桌面端截图
