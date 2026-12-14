@@ -97,6 +97,8 @@
   }
 
   /* ---------------- 侧栏 ---------------- */
+  let catList = [];
+
   function buildCats() {
     const counts = new Map();
     for (const s of state.stations) {
@@ -107,13 +109,47 @@
       const ia = order.indexOf(a[0]), ib = order.indexOf(b[0]);
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || b[1] - a[1];
     });
+    catList = list;
     const CAT_COLORS = ['#ffb454', '#7aa2ff', '#5fd0a8', '#ff8fab', '#b58bff', '#ffd166', '#66d9e8', '#f0932b'];
     $('#navCats').innerHTML = list
       .map(([c, n], i) => `<button class="nav-item" data-view="cat" data-cat="${c}">
         <i class="dot" style="background:${CAT_COLORS[i % CAT_COLORS.length]}"></i>
         <span>${c}</span><em>${n}</em></button>`)
       .join('');
+
+    // 手机端顶部横条：全部 + 各分类
+    const chips = [['all', '', '全部', state.stations.length]]
+      .concat(list.map(([c, n]) => ['cat', c, c, n]));
+    $('#chips').innerHTML = chips
+      .map(([view, cat, label, n]) =>
+        `<button class="chip${view === 'all' ? ' active' : ''}" data-view="${view}"${cat ? ` data-cat="${cat}"` : ''}>` +
+        `<span>${label}</span><em>${n}</em></button>`)
+      .join('');
   }
+
+  /* ---------------- 手机抽屉 ---------------- */
+  let drawerPushed = false;
+
+  function setDrawer(open) {
+    const wasOpen = $('.sidebar').classList.contains('open');
+    $('.sidebar').classList.toggle('open', open);
+    $('#scrim').classList.toggle('show', open);
+    // 借一层历史记录，让安卓返回键先收起抽屉而不是退出应用
+    if (open && !wasOpen && !drawerPushed) {
+      drawerPushed = true;
+      try { history.pushState({ drawer: 1 }, ''); } catch (e) { /* file:// 下可能失败 */ }
+    } else if (!open && wasOpen && drawerPushed) {
+      drawerPushed = false;
+      try { history.back(); } catch (e) {}
+    }
+  }
+
+  window.addEventListener('popstate', () => {
+    if (!drawerPushed) return;
+    drawerPushed = false;
+    $('.sidebar').classList.remove('open');
+    $('#scrim').classList.remove('show');
+  });
 
   function updateCounts() {
     $('#cAll').textContent = state.stations.length.toLocaleString();
@@ -543,12 +579,21 @@
       const b = e.target.closest('.nav-item');
       if (!b) return;
       setView({ type: b.dataset.view });
+      setDrawer(false);
     });
     $('#navCats').addEventListener('click', (e) => {
       const b = e.target.closest('.nav-item');
       if (!b) return;
       setView({ type: 'cat', cat: b.dataset.cat });
+      setDrawer(false);
     });
+    $('#chips').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b) return;
+      setView(b.dataset.cat ? { type: 'cat', cat: b.dataset.cat } : { type: b.dataset.view });
+    });
+    $('#menuBtn').addEventListener('click', () => setDrawer(!$('.sidebar').classList.contains('open')));
+    $('#scrim').addEventListener('click', () => setDrawer(false));
     $('#sortSeg').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -616,6 +661,7 @@
     audio.addEventListener('stalled', () => setLoading(true));
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setDrawer(false);
       if (e.target.tagName === 'INPUT') {
         if (e.key === 'Escape') e.target.blur();
         return;
@@ -634,6 +680,24 @@
     state.view = v;
     $$('#navMain .nav-item').forEach((b) => b.classList.toggle('active', v.type === b.dataset.view));
     $$('#navCats .nav-item').forEach((b) => b.classList.toggle('active', v.type === 'cat' && v.cat === b.dataset.cat));
+
+    const strip = $('#chips');
+    $$('#chips .chip').forEach((b) => {
+      const on = v.type === 'cat'
+        ? (b.dataset.view === 'cat' && b.dataset.cat === v.cat)
+        : (b.dataset.view === v.type);
+      b.classList.toggle('active', on);
+      if (on) {
+        const cr = strip.getBoundingClientRect(), br = b.getBoundingClientRect();
+        if (br.left < cr.left + 6 || br.right > cr.right - 6) {
+          strip.scrollTo({
+            left: strip.scrollLeft + (br.left - cr.left) - cr.width / 2 + br.width / 2,
+            behavior: 'smooth',
+          });
+        }
+      }
+    });
+
     $('.content').scrollTop = 0;
     render();
   }
