@@ -1201,6 +1201,7 @@
   window.__radioToggle = function () {
     if (!curStation) return;
     if (!audio.paused) pause();
+    else if (state.playing === curStation.id) resume(); // 暂停已释放连接，resume 会重连当前音源
     else play(curStation.id);
   };
   resizeViz();

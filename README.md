@@ -55,9 +55,9 @@ macOS / Windows 下 `run.sh` 里的浏览器启动参数需自行调整，`pytho
 
 同一套前端和同一份 `server.py`，用 [Chaquopy](https://chaquo.com/chaquopy/) 把 CPython 打进 APK，WebView 加载 `127.0.0.1`。多源回退、m3u8 重写、限速规避这些逻辑全部原样复用，没有第二套实现。
 
-- 下载：[Releases](https://github.com/jiang-yuan-2024/radio-app/releases) 里的 `cnradio-1.2-arm64-v8a.apk`（约 15 MB）
+- 下载：[Releases](https://github.com/jiang-yuan-2024/radio-app/releases) 或仓库 `dist/` 里的 `cnradio-1.5-arm64-v8a.apk`（约 15 MB）
 - 要求：Android 7.0+（minSdk 24），arm64 设备
-- 后台播放：前台服务保活，锁屏继续播，通知栏有播放/暂停
+- 后台播放：前台服务保活，锁屏继续播，通知栏有播放/暂停；暂停会释放流连接，点播放（含通知栏按钮）时重新连接当前音源，暂停久了再继续也不会中断
 - 手机布局：屏幕宽度 ≤720px 时自动切换——侧栏收成抽屉（点左上角菜单或按返回键收起），分类变成顶部横向标签条，电台改为单列紧凑列表（台标缩到桌面版的 1/4，一屏能看十一二个台）；桌面版布局完全不受影响
 - 手机上点底部播放条展开全屏播放页，向下滑动或按返回键收起
 
