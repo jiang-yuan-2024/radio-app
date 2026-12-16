@@ -1,6 +1,6 @@
 # 收音机 · CN Radio
 
-一个跑在桌面上的国内 FM 电台播放器。开箱即用收录 2000+ 个中文电台，用 Chrome 无边框窗口呈现，带实时频谱、分类筛选、收藏和睡眠定时。
+一个跑在桌面上的国内 FM 电台播放器。开箱即用收录 2000+ 个中文电台，用独立的浏览器应用窗口呈现（默认 Chrome，也支持 Firefox），带实时频谱、分类筛选、收藏和睡眠定时。
 
 没有 Electron、没有前端框架、没有外部 CDN —— 只有一个 Python 标准库写的本地服务和三个静态文件。
 
@@ -23,7 +23,7 @@
 
 ## 快速开始
 
-需要 Python 3.8+ 和一个 Chromium 系浏览器（Chrome / Chromium / Edge / Brave）。
+需要 Python 3.8+ 和一个浏览器：Chrome / Chromium / Edge / Brave，或 Firefox。
 
 ```bash
 git clone https://github.com/jiang-yuan-2024/radio-app.git
@@ -31,7 +31,15 @@ cd radio-app
 ./run.sh
 ```
 
-首次运行会在 8765 端口附近挑一个空闲端口启动本地服务，然后用 `--app` 模式打开无边框窗口。已经在运行的服务会被复用，不会重复拉起。
+首次运行会在 8765 端口附近挑一个空闲端口启动本地服务，然后用 Chrome 的 `--app` 模式打开无边框窗口（没装 Chrome 系时自动改用 Firefox）。已经在运行的服务会被复用，不会重复拉起。
+
+想用 Firefox 当显示/播放窗口：
+
+```bash
+RADIO_BROWSER=firefox ./run.sh
+```
+
+Firefox 会使用独立配置目录 `~/.local/share/radio-app/firefox`，脚本自动写入自动播放白名单和隐藏标签栏/地址栏的样式，看起来与 Chrome 无边框窗口一致。想让桌面图标默认走 Firefox，把 `~/.local/share/applications/radio-app.desktop` 的 `Exec=` 改成 `env RADIO_BROWSER=firefox /path/to/radio-app/run.sh` 即可（`RADIO_BROWSER` 取值 `chrome` / `firefox`）。
 
 不想用启动器也可以手动来：
 
@@ -40,7 +48,7 @@ python3 server.py          # 前台启动，打印端口
 # 然后浏览器打开 http://127.0.0.1:8765/
 ```
 
-macOS / Windows 下 `run.sh` 里的 Chrome 参数需要自行调整，`python3 server.py` 本身跨平台。
+macOS / Windows 下 `run.sh` 里的浏览器启动参数需自行调整，`python3 server.py` 本身跨平台。
 
 ## 安卓版
 
@@ -87,8 +95,8 @@ keytool -genkeypair -noprompt -keystore android/keystore/radio.jks -alias radio 
 装好后在桌面空白处右键 → 添加小部件 → 搜索「收音机」拖到桌面即可（需要 Plasma 6）。
 
 - 两种工作方式，自动切换：
-  - **主程序不在时自己播**：用 Plasmashell 自带的 QtMultimedia 直接播放流（蜻蜓 HLS → 蜻蜓 mp3 → 官方直连源，失败自动换下一个），不依赖 Python 服务，也不用开 Chrome；电台表打包在部件里（`stations.json` + `official.json` 生成的 `contents/ui/stations-data.js`），收藏/最近播放/上次收听通过桥接脚本读写主程序同一份 `data/state.json`
-  - **主程序在线时联动**：仍走 `/api/now` 轮询 + `/api/cmd` 下发指令，由 Chrome 窗口播放并执行（原来的行为，频谱、管理界面都在主窗口里）
+  - **主程序不在时自己播**：用 Plasmashell 自带的 QtMultimedia 直接播放流（蜻蜓 HLS → 蜻蜓 mp3 → 官方直连源，失败自动换下一个），不依赖 Python 服务，也不用开主程序窗口；电台表打包在部件里（`stations.json` + `official.json` 生成的 `contents/ui/stations-data.js`），收藏/最近播放/上次收听通过桥接脚本读写主程序同一份 `data/state.json`
+  - **主程序在线时联动**：仍走 `/api/now` 轮询 + `/api/cmd` 下发指令，由主程序的浏览器窗口播放并执行（原来的行为，频谱、管理界面都在主窗口里）
 - 实时显示：当前台标（无封面时用台名首字和渐变色占位）、台名、分类、状态点（直播中 / 已暂停 / 连接中 / 未播放）
 - 控制：播放/暂停、上一台、下一台、收藏；底部「最近」显示最近听过的 6 个台，点缩略图直接切台；点台标也能播放/暂停
 - 选台：右下角放大镜按钮打开「选择电台」面板，可按「全部 / 收藏 / 最近 / 各分类」筛选，也能搜索电台名或分类，点一下即切台（在线、离线都可用）
@@ -96,14 +104,14 @@ keytool -genkeypair -noprompt -keystore android/keystore/radio.jks -alias radio 
 - 右键菜单有「选择电台…」和「打开收音机完整界面」（随时启动主程序）；主程序在线时点标题「收音机」把窗口提到前面
 - 依赖系统里有 QtMultimedia QML 模块（Ubuntu/Debian：`qml6-module-qtmultimedia`，KDE Plasma 6 桌面一般已随系统装上）
 - 电台数据更新后重新生成部件内置表：`python3 tools/build_widget_data.py`
-- 注意：小部件自播跑在 plasmashell 进程里，重启 plasmashell 时声音会停；主程序在线时由 Chrome 播放，不受影响
+- 注意：小部件自播跑在 plasmashell 进程里，重启 plasmashell 时声音会停；主程序在线时由浏览器窗口播放，不受影响
 
 <img src="docs/desktop-widget.png" width="260" alt="桌面小部件">
 
 ## 工作原理
 
 ```
-浏览器窗口 (Chrome --app)
+浏览器窗口 (Chrome --app / Firefox)
       │  fetch /api/stations 、/api/state
       │  <audio> / hls.js  ← /stream 、/hls
       ▼
@@ -156,7 +164,7 @@ python3 tools/merge_official.py candidates.json             # 测活后写入
 
 ```
 radio-app/
-├── run.sh              启动器：拉起服务 + 打开 Chrome 应用窗口
+├── run.sh              启动器：拉起服务 + 打开浏览器应用窗口（Chrome / Firefox）
 ├── server.py           本地服务：静态文件 / JSON API / 音频与 HLS 代理
 ├── build_data.py       从抓取数据生成 stations.json
 ├── tools/
