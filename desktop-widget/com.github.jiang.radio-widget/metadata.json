@@ -6,11 +6,11 @@
         "Id": "com.github.jiang.radio-widget",
         "Name": "Radio Mini",
         "Name[zh_CN]": "收音机",
-        "Description": "Control the local CN Radio app from the desktop",
-        "Description[zh_CN]": "桌面收音机：显示正在播放、切换电台、收藏与最近播放",
+        "Description": "Standalone desktop radio: plays streams by itself, syncs with the main app when it is open",
+        "Description[zh_CN]": "桌面收音机：主程序没开也能自己播放，显示正在播放、切换电台、收藏与最近播放",
         "Icon": "radio",
         "Category": "Multimedia",
-        "Version": "1.0",
+        "Version": "1.1",
         "License": "MIT",
         "Authors": [
             {
