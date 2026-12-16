@@ -94,6 +94,11 @@
       const s = state.byId.get(state.lastId);
       showNow(s, false);
     }
+
+    // 桌面小部件：上报当前状态，并开始接收小部件指令
+    reportNow(true);
+    pumpCommands();
+    setInterval(() => reportNow(true), 6000);
   }
 
   // 默认打开哪一栏：有播放记录就先看「最近播放」，什么都没有才落到全部
@@ -118,6 +123,68 @@
         }),
       }).catch(() => {});
     }, 350);
+  }
+
+  /* ---------------- 桌面小部件联动 ---------------- */
+  let nowSentAt = 0;
+  function reportNow(force) {
+    const t = Date.now();
+    if (!force && t - nowSentAt < 250) return;
+    nowSentAt = t;
+    fetch('/api/now', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: state.playing || state.lastId || '',
+        playing: !!state.playing && !audio.paused,
+        paused: !!state.playing && audio.paused,
+      }),
+    }).catch(() => {});
+  }
+
+  let cmdSince = null;
+  async function pumpCommands() {
+    for (;;) {
+      try {
+        const r = await fetch(`/api/cmd?since=${cmdSince === null ? '' : cmdSince}&wait=20`);
+        const d = await r.json();
+        cmdSince = d.seq;
+        (d.cmds || []).forEach(handleCmd);
+      } catch (_) {
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
+  }
+
+  function handleCmd(c) {
+    try {
+      if (c.cmd === 'toggle') {
+        if (!state.playing) {
+          const id = state.lastId && state.byId.has(state.lastId)
+            ? state.lastId
+            : (listCache[0] || state.stations[0] || {}).id;
+          if (id) play(id);
+        } else {
+          audio.paused ? resume() : pause();
+        }
+      } else if (c.cmd === 'next') {
+        step(1);
+      } else if (c.cmd === 'prev') {
+        step(-1);
+      } else if (c.cmd === 'play' && c.id && state.byId.has(c.id)) {
+        play(c.id);
+      } else if (c.cmd === 'stop') {
+        if (state.playing) pause();
+      } else if (c.cmd === 'fav') {
+        const id = state.playing || state.lastId;
+        if (id) toggleFav(id);
+      } else if (c.cmd === 'show') {
+        try { window.focus(); } catch (_) {}
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    reportNow(true);
   }
 
   /* ---------------- 侧栏 ---------------- */
@@ -385,6 +452,7 @@
     $('#npFav').classList.toggle('on', state.favs.has(id));
     if (state.view.type === 'fav') render();
     saveState();
+    reportNow(true);
   }
 
   /* ---------------- 自定义电台 / 删除 ---------------- */
@@ -691,6 +759,7 @@
     if (!playing) setMediaSessionPlayback('paused');
     else setMediaSessionPlayback('playing');
     notifyNative(curStation ? curStation.name : '', playing);
+    reportNow();
   }
 
   // 桌面版没有这个桥，安卓壳里才有；用来更新通知栏
@@ -724,6 +793,7 @@
     bg.style.backgroundImage = s.cover
       ? `url("${s.cover}")`
       : placeholder(s.name).bg;
+    reportNow();
   }
 
   /* ---------------- 频谱 ---------------- */

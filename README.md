@@ -15,6 +15,7 @@
 - **最近播放 / 我的收藏** 各占一栏，打开就是上次听过的那几台；收藏、播放历史、音量、睡眠定时状态存本地，重启不丢
 - **自定义电台** —— 侧栏或手机标签条里「添加电台」，填名称和流地址（HLS / MP3 / AAC）即可收听，归到「自定义」分类
 - **长按管理** —— 长按电台（桌面也可右键）弹出操作表：删除电台、从最近播放移除记录（只删记录不删台）；删掉的内置台可在侧栏一键恢复
+- **桌面小部件（KDE Plasma）** —— 桌面部件实时显示正在播放的台，支持播放/暂停、上一台/下一台、收藏、点最近播放切台；服务未启动时点一下即可拉起收音机
 - **全屏播放页** —— 点底部播放条展开，大台标、上一台/下一台、收藏、音量都在一屏
 - **长列表不卡** —— 两千多个台每次只铺 60 张，滚到底部空闲时续铺，滚动时不跟渲染抢帧
 - **媒体键支持** —— Media Session API，系统播放键、耳机线控都能用
@@ -74,6 +75,24 @@ keytool -genkeypair -noprompt -keystore android/keystore/radio.jks -alias radio 
 ```
 
 `data/` 和 `static/` 只有仓库根这一份，构建时由 `syncPythonSrc` 任务同步进 `app/src/main/python`，不要手动改那边的副本。
+
+## 桌面小部件（KDE Plasma）
+
+给 KDE Plasma 桌面做的 320×336 小部件，和系统监控那几块摆在一起尺寸一致。
+
+```bash
+./tools/install_plasmoid.sh
+```
+
+装好后在桌面空白处右键 → 添加小部件 → 搜索「收音机」拖到桌面即可（需要 Plasma 6）。
+
+- 实时显示：当前台标（无封面时用台名首字和渐变色占位）、台名、分类、状态点（直播中 / 已暂停 / 未播放 / 未启动）
+- 控制：播放/暂停、上一台、下一台、收藏；底部「最近」显示最近听过的 6 个台，点缩略图直接切台
+- 点击台标也能播放/暂停，点标题「收音机」把播放器窗口提到前面
+- 收音机没在运行时，点封面或播放键会直接启动 `run.sh`
+- 小部件通过 `/api/now` 轮询状态、`/api/cmd` 下发指令；前端用长轮询 `/api/cmd?since=` 取指令并上报 `/api/now`。音频仍由 Chrome 窗口播放，两者共用同一份 `state.json`
+
+<img src="docs/desktop-widget.png" width="260" alt="桌面小部件">
 
 ## 工作原理
 
@@ -135,7 +154,9 @@ radio-app/
 ├── server.py           本地服务：静态文件 / JSON API / 音频与 HLS 代理
 ├── build_data.py       从抓取数据生成 stations.json
 ├── tools/
-│   └── merge_official.py  合并外部清单的直连源（匹配 + 测活 + 只追加）
+│   ├── merge_official.py  合并外部清单的直连源（匹配 + 测活 + 只追加）
+│   └── install_plasmoid.sh 安装 / 更新 KDE 桌面小部件
+├── desktop-widget/      KDE Plasma 小部件源码（com.github.jiang.radio-widget）
 ├── icon.svg            应用图标（源文件）
 ├── docs/
 │   ├── screenshot.png  桌面端截图

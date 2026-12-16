@@ -11,6 +11,7 @@ import os
 import socket
 import sys
 import threading
+import time
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -93,6 +94,91 @@ def save_state(st):
     os.replace(tmp, STATE_PATH)
 
 
+# ---------- 桌面小部件联动：当前播放状态 + 指令队列 ----------
+# 前端（Chrome 窗口）上报状态到 _now，并长轮询 /api/cmd 取指令；
+# 小部件（Plasma）轮询 /api/now 拿状态、POST /api/cmd 下发指令。
+_now = {"id": "", "playing": False, "paused": False, "ts": 0.0}
+_now_lock = threading.Lock()
+
+_cmd_cond = threading.Condition()
+_cmd_seq = 0
+_cmds = []          # 最近 50 条，带 seq
+ALLOWED_CMDS = {"toggle", "next", "prev", "play", "fav", "show", "stop"}
+
+
+def push_cmd(cmd, sid=""):
+    global _cmd_seq
+    with _cmd_cond:
+        _cmd_seq += 1
+        item = {"seq": _cmd_seq, "cmd": cmd}
+        if sid:
+            item["id"] = sid
+        _cmds.append(item)
+        if len(_cmds) > 50:
+            del _cmds[:-50]
+        _cmd_cond.notify_all()
+        return _cmd_seq
+
+
+def wait_cmds(since, timeout):
+    """等新指令；since 为 None 时表示只取「从现在起」的指令（不重放旧的）。"""
+    with _cmd_cond:
+        if since is None:
+            since = _cmd_seq
+        if _cmd_seq <= since and timeout > 0:
+            _cmd_cond.wait(timeout)
+        return _cmd_seq, [c for c in _cmds if c["seq"] > since]
+
+
+def _find_station(sid, st=None):
+    if not sid:
+        return None
+    if st is None:
+        st = load_state()
+    for s in st.get("custom") or []:
+        if s.get("id") == sid:
+            return s
+    for s in stations():
+        if s["id"] == sid:
+            return s
+    return None
+
+
+def _brief(s, favs):
+    if not s:
+        return None
+    return {
+        "id": s["id"],
+        "name": s.get("name", ""),
+        "cats": s.get("cats") or [],
+        "cover": s.get("cover", ""),
+        "custom": s.get("src") == "user",
+        "fav": s["id"] in favs,
+    }
+
+
+def now_view():
+    st = load_state()
+    favs = set(st.get("favorites") or [])
+    with _now_lock:
+        now = dict(_now)
+    sid = now.get("id") or st.get("lastId") or ""
+    station = _brief(_find_station(sid, st), favs) if sid else None
+    recent = []
+    for rid in (st.get("history") or []):
+        r = _find_station(rid, st)
+        if not r:
+            continue
+        b = _brief(r, favs)
+        b["fav"] = rid in favs
+        recent.append(b)
+        if len(recent) >= 6:
+            break
+    with _cmd_cond:
+        seq = _cmd_seq
+    return {"now": now, "station": station, "recent": recent, "seq": seq}
+
+
 def fetch(url, timeout=9, extra=None):
     h = {"User-Agent": UA, "Accept": "*/*", "Connection": "close"}
     if extra:
@@ -142,6 +228,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(load_state())
         if path == "/api/ping":
             return self._json({"ok": True, "count": len(stations())})
+        if path == "/api/now":
+            return self._json(now_view())
+        if path == "/api/cmd":
+            since_s = qs.get("since", [""])[0]
+            try:
+                wait = min(25.0, max(0.0, float(qs.get("wait", ["20"])[0] or 0)))
+            except ValueError:
+                wait = 20.0
+            since = int(since_s) if since_s.isdigit() else None
+            seq, cmds = wait_cmds(since, wait)
+            return self._json({"seq": seq, "cmds": cmds})
         if path == "/stream":
             return self.stream_proxy(qs.get("id", [""])[0], qs.get("u", [""])[0])
         if path == "/hls":
@@ -152,18 +249,31 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
-        if u.path != "/api/state":
+        if u.path not in ("/api/state", "/api/now", "/api/cmd"):
             return self._json({"error": "not found"}, 404)
         try:
             n = int(self.headers.get("Content-Length") or 0)
-            st = json.loads(self.rfile.read(n) or b"{}")
+            body = json.loads(self.rfile.read(n) or b"{}")
         except Exception:
             return self._json({"error": "bad json"}, 400)
-        if not isinstance(st, dict):
+        if not isinstance(body, dict):
             return self._json({"error": "bad payload"}, 400)
+        if u.path == "/api/now":
+            with _now_lock:
+                for k in ("id", "playing", "paused"):
+                    if k in body:
+                        _now[k] = body[k]
+                _now["ts"] = time.time()
+            return self._json({"ok": True})
+        if u.path == "/api/cmd":
+            cmd = body.get("cmd")
+            if cmd not in ALLOWED_CMDS:
+                return self._json({"error": "bad cmd"}, 400)
+            seq = push_cmd(cmd, str(body.get("id") or ""))
+            return self._json({"ok": True, "seq": seq})
         with _state_lock:
             cur = load_state()
-            cur.update(st)
+            cur.update(body)
             save_state(cur)
         return self._json({"ok": True})
 

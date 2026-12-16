@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "KPlugin": {
+        "Id": "com.github.jiang.radio-widget",
+        "Name": "Radio Mini",
+        "Name[zh_CN]": "收音机",
+        "Description": "Control the local CN Radio app from the desktop",
+        "Description[zh_CN]": "桌面收音机：显示正在播放、切换电台、收藏与最近播放",
+        "Icon": "radio",
+        "Category": "Multimedia",
+        "Version": "1.0",
+        "License": "MIT",
+        "Authors": [
+            {
+                "Name": "jiang"
+            }
+        ]
+    }
+}
