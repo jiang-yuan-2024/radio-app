@@ -256,7 +256,7 @@ PlasmoidItem {
             anchors.fill: parent
             anchors.margins: 8
             radius: 10
-            color: Kirigami.Theme.backgroundColor
+            color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.6)
             border.color: Qt.alpha(Kirigami.Theme.textColor, 0.14)
             border.width: 1
         }
@@ -1358,13 +1358,16 @@ PlasmoidItem {
             root.failLocal();
             return;
         }
+        var url = root.localSources[root.localSrcIdx];
         root.localConnecting = true;
         root.localPaused = false;
         root.localFailed = false;
         root.localSwitching = true;
         try {
             player.stop();
-            player.source = root.localSources[root.localSrcIdx];
+            // 同一地址也要重新建立连接（直播流暂停久了旧连接会失效）
+            if (player.source.toString() === url) player.source = "";
+            player.source = url;
             player.play();
         } catch (e) {
             root.localSwitching = false;
@@ -1475,16 +1478,12 @@ PlasmoidItem {
         if (root.localPlayingId === "") return;
         root.localPaused = false;
         root.localFailed = false;
-        if (player.playbackState === MediaPlayer.PausedState) {
-            root.localConnecting = true;
-            player.play();
-            sourceWatchdog.restart();
-        } else {
-            root.localCounted = false;
+        // 暂停久了直播流旧连接/缓冲会失效：继续播放不做原地续播，直接重连当前音源
+        if (root.localSources.length === 0 || root.localSrcIdx >= root.localSources.length) {
             root.localSources = root.buildSources(root.localPlayingId);
             root.localSrcIdx = 0;
-            root.startLocalSource();
         }
+        root.startLocalSource();
     }
 
     function toggleLocal() {

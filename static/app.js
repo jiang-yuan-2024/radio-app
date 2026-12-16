@@ -459,6 +459,8 @@
   function stopPlayback() {
     clearTimeout(watchdog);
     destroyHls();
+    suspended = true;
+    srcGen++;
     curSources = []; curIdx = 0; curStation = null;
     audio.pause();
     audio.removeAttribute('src');
@@ -613,6 +615,7 @@
   }
 
   let curSources = [], curIdx = 0, watchdog = 0, curStation = null;
+  let srcGen = 0, suspended = false; // srcGen 使过期的加载回调失效；suspended 表示用户暂停中、连接已释放
 
   function buildSources(s) {
     const list = [];
@@ -651,13 +654,17 @@
     destroyHls();
     const src = curSources[curIdx];
     if (!src) return;
+    suspended = false;
+    const gen = ++srcGen;
     setLoading(true);
     setPlayingIcon(false);
 
     const ok = () => {
+      if (gen !== srcGen || suspended) return;
       clearTimeout(watchdog);
       setLoading(false);
       audio.play().then(() => {
+        if (gen !== srcGen || suspended) return;
         setPlayingIcon(true);
         state.recent = [state.playing, ...state.recent.filter((x) => x !== state.playing)].slice(0, 40);
         updateCounts();
@@ -665,6 +672,7 @@
         setMediaSession(curStation);
         if (actx && actx.state === 'suspended') actx.resume();
       }).catch(() => {
+        if (gen !== srcGen || suspended) return;
         setLoading(false);
         setPlayingIcon(false);
         toast('播放被拦截，请再点一次', true);
@@ -677,16 +685,18 @@
         hls.loadSource(src.url);
         hls.attachMedia(audio);
         hls.on(Hls.Events.MANIFEST_PARSED, ok);
-        hls.on(Hls.Events.ERROR, (_e, d) => { if (d.fatal) nextSource(); });
+        hls.on(Hls.Events.ERROR, (_e, d) => {
+          if (d.fatal && gen === srcGen && !suspended) nextSource();
+        });
       } else {
         audio.src = src.url;
         audio.load();
-        audio.addEventListener('loadedmetadata', ok, { once: true });
+        audio.addEventListener('loadedmetadata', () => { if (gen === srcGen) ok(); }, { once: true });
       }
     } else {
       audio.src = `${src.url}&t=${Date.now()}`;
       audio.load();
-      audio.addEventListener('loadedmetadata', ok, { once: true });
+      audio.addEventListener('loadedmetadata', () => { if (gen === srcGen) ok(); }, { once: true });
     }
 
     ensureAudioGraph();
@@ -694,6 +704,7 @@
 
     // 看门狗：9 秒还没拿到元数据就换下一个源
     watchdog = setTimeout(() => {
+      if (gen !== srcGen || suspended) return;
       if (audio.readyState < 2) nextSource();
     }, 9000);
   }
@@ -701,6 +712,7 @@
   function nextSource() {
     clearTimeout(watchdog);
     destroyHls();
+    if (suspended) return;
     if (curIdx + 1 < curSources.length) {
       curIdx++;
       toast('当前源无响应，正在切换备用源…');
@@ -712,18 +724,30 @@
     }
   }
 
+  // 暂停：释放流连接。直播流停久了连接/缓冲都会失效，继续播放时统一重新连接音源
   function pause() {
+    suspended = true;
+    srcGen++;
+    clearTimeout(watchdog);
     audio.pause();
+    destroyHls();
+    audio.removeAttribute('src');
+    try { audio.load(); } catch (_) {}
+    setLoading(false);
     setPlayingIcon(false);
     setMediaSessionPlayback('paused');
+    reportNow(true);
   }
 
+  // 继续播放：不再续用暂停前的连接，直接从当前音源重新连接
   function resume() {
     if (!state.playing) return;
-    audio.play().then(() => {
-      setPlayingIcon(true);
-      if (actx && actx.state === 'suspended') actx.resume();
-    }).catch(() => toast('播放失败，请重新选择电台', true));
+    suspended = false;
+    if (!curStation || !curSources.length) {
+      if (state.byId.has(state.playing)) play(state.playing);
+      return;
+    }
+    startSource();
   }
 
   function togglePlay() {
@@ -1111,7 +1135,7 @@
     });
 
     audio.addEventListener('error', () => {
-      if (curSources.length) nextSource();
+      if (!suspended && curSources.length) nextSource();
     });
     audio.addEventListener('pause', () => setPlayingIcon(false));
     audio.addEventListener('playing', () => { setLoading(false); setPlayingIcon(true); });
