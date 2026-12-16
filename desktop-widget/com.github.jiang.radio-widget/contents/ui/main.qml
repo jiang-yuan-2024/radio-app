@@ -101,6 +101,97 @@ PlasmoidItem {
     readonly property var station: online ? remoteStation : localStation
     readonly property var recent: online ? remoteRecent : localRecent
 
+    // ---------- 选台面板（覆盖在卡片上的下拉列表） ----------
+    property bool pickerOpen: false
+    property string pickerQuery: ""
+    property string pickerMode: "all"   // all / fav / recent / cat
+    property string pickerCat: ""
+
+    readonly property var pickerStations: {
+        var ids = root.allIds();
+        var map = root.localById;
+        var out = [];
+        for (var i = 0; i < ids.length; i++) {
+            var s = map[ids[i]];
+            if (s) out.push(s);
+        }
+        if (out.length > 0) return out;
+
+        // 状态文件还没读出来时用内置电台表兜底
+        var base = root.baseStations;
+        for (var j = 0; j < base.length; j++) out.push(base[j]);
+        return out;
+    }
+
+    readonly property var pickerCats: {
+        var list = [
+            { mode: "all", cat: "", label: "全部" },
+            { mode: "fav", cat: "", label: "收藏" },
+            { mode: "recent", cat: "", label: "最近" }
+        ];
+        var counts = {};
+        var order = [];
+        var sts = root.pickerStations;
+        for (var i = 0; i < sts.length; i++) {
+            var cats = sts[i].cats || [];
+            for (var j = 0; j < cats.length; j++) {
+                var c = cats[j];
+                if (!c) continue;
+                if (counts[c] === undefined) { counts[c] = 0; order.push(c); }
+                counts[c] += 1;
+            }
+        }
+        order.sort(function (a, b) { return counts[b] - counts[a]; });
+        for (var k = 0; k < order.length; k++) {
+            list.push({ mode: "cat", cat: order[k], label: order[k] });
+        }
+        return list;
+    }
+
+    readonly property var pickerFiltered: {
+        if (!root.pickerOpen) return [];
+        var sts = root.pickerStations;
+        var q = root.pickerQuery.trim().toLowerCase();
+        var mode = root.pickerMode;
+        var cat = root.pickerCat;
+        var st = root.localState || {};
+        var favs = st.favorites || [];
+        var out = [];
+
+        function hit(s) {
+            if (!q) return true;
+            if (String(s.name || "").toLowerCase().indexOf(q) >= 0) return true;
+            var cs = s.cats || [];
+            for (var i = 0; i < cs.length; i++) {
+                if (String(cs[i]).toLowerCase().indexOf(q) >= 0) return true;
+            }
+            return false;
+        }
+
+        if (mode === "recent") {
+            var allowed = {};
+            for (var a = 0; a < sts.length; a++) allowed[sts[a].id] = sts[a];
+            var hist = st.history || [];
+            var seen = {};
+            for (var h = 0; h < hist.length; h++) {
+                var id = hist[h];
+                if (seen[id]) continue;
+                seen[id] = true;
+                var rs = allowed[id];
+                if (rs && hit(rs)) out.push(rs);
+            }
+            return out;
+        }
+        for (var i = 0; i < sts.length; i++) {
+            var s = sts[i];
+            if (mode === "fav" && favs.indexOf(s.id) < 0) continue;
+            if (mode === "cat" && (s.cats || []).indexOf(cat) < 0) continue;
+            if (!hit(s)) continue;
+            out.push(s);
+        }
+        return out;
+    }
+
     // ---------- 配色（与系统监控小部件一致） ----------
     readonly property color cOk: "#4cc38a"
     readonly property color cWarn: "#f5b83d"
@@ -138,6 +229,11 @@ PlasmoidItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
     Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: "选择电台…"
+            icon.name: "media-playlist-play"
+            onTriggered: root.openPicker()
+        },
         PlasmaCore.Action {
             text: "打开收音机完整界面"
             icon.name: "radio"
@@ -408,6 +504,34 @@ PlasmoidItem {
                     Layout.fillWidth: true
                 }
                 Item { Layout.fillWidth: true; visible: root.recent.length > 0 }
+
+                // 右下角：打开选台面板
+                Rectangle {
+                    id: pickerBtn
+                    width: 26
+                    height: 26
+                    radius: 8
+                    color: pickerMa.containsMouse ? Qt.alpha(root.accent, 0.30) : Qt.alpha(root.cText, 0.08)
+
+                    Kirigami.Icon {
+                        anchors.centerIn: parent
+                        width: 13
+                        height: 13
+                        source: "search"
+                        isMask: true
+                        color: pickerMa.containsMouse ? root.accent : root.cText
+                    }
+                    MouseArea {
+                        id: pickerMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.openPicker()
+                    }
+                    ToolTip.text: "选择电台"
+                    ToolTip.visible: pickerMa.containsMouse
+                    ToolTip.delay: 400
+                }
             }
         }
 
@@ -421,6 +545,333 @@ PlasmoidItem {
             cursorShape: root.online ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: {
                 if (root.online) root.sendCmd("show");
+            }
+        }
+
+        // ---------- 选台面板：覆盖在卡片上的下拉列表 ----------
+        Rectangle {
+            id: pickerPanel
+            anchors.fill: parent
+            anchors.margins: 8
+            radius: 10
+            color: Kirigami.Theme.backgroundColor
+            border.width: 1
+            border.color: Qt.alpha(root.cText, 0.18)
+            visible: root.pickerOpen
+            z: 20
+
+            // 盖住底下的封面/按钮，空白处点击不穿透
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+            }
+
+            onVisibleChanged: {
+                if (!visible) return;
+                searchInput.text = "";
+                Qt.callLater(function () {
+                    searchInput.forceActiveFocus();
+                    stationList.positionViewAtBeginning();
+                });
+            }
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 8
+
+                // 标题行
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    Label {
+                        text: "选择电台"
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                        color: root.cText
+                    }
+                    Label {
+                        text: root.pickerFiltered.length + " 个"
+                        font.pixelSize: 9
+                        color: root.cDim
+                        opacity: 0.85
+                    }
+                    Item { Layout.fillWidth: true }
+                    Rectangle {
+                        width: 22
+                        height: 22
+                        radius: 11
+                        color: closeMa.containsMouse ? Qt.alpha(root.cText, 0.16) : Qt.alpha(root.cText, 0.06)
+
+                        Label {
+                            anchors.centerIn: parent
+                            text: "×"
+                            font.pixelSize: 15
+                            color: root.cText
+                            opacity: 0.8
+                        }
+                        MouseArea {
+                            id: closeMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.closePicker()
+                        }
+                    }
+                }
+
+                // 搜索框
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 30
+                    radius: 8
+                    color: Qt.alpha(root.cText, searchInput.activeFocus ? 0.10 : 0.06)
+                    border.width: 1
+                    border.color: searchInput.activeFocus ? root.accent : "transparent"
+
+                    Kirigami.Icon {
+                        id: searchIcon
+                        anchors.left: parent.left
+                        anchors.leftMargin: 9
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 13
+                        height: 13
+                        source: "search"
+                        isMask: true
+                        color: root.cDim
+                    }
+                    Label {
+                        anchors.left: searchIcon.right
+                        anchors.leftMargin: 6
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: searchInput.text.length === 0
+                        text: "搜索电台名称或分类"
+                        font.pixelSize: 12
+                        color: root.cDim
+                        opacity: 0.75
+                        elide: Text.ElideRight
+                    }
+                    TextInput {
+                        id: searchInput
+                        anchors.left: searchIcon.right
+                        anchors.leftMargin: 6
+                        anchors.right: searchClear.visible ? searchClear.left : parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: font.pixelSize * 1.5
+                        verticalAlignment: TextInput.AlignVCenter
+                        color: root.cText
+                        selectionColor: root.accent
+                        selectedTextColor: Kirigami.Theme.highlightedTextColor
+                        font.pixelSize: 12
+                        clip: true
+                        selectByMouse: true
+                        onTextChanged: {
+                            root.pickerQuery = text;
+                        }
+                        Keys.onEscapePressed: function (event) {
+                            root.closePicker();
+                            event.accepted = true;
+                        }
+                        onAccepted: {
+                            var list = root.pickerFiltered;
+                            if (list.length > 0) root.chooseFromPicker(list[0].id);
+                        }
+                    }
+                    Rectangle {
+                        id: searchClear
+                        visible: searchInput.text.length > 0
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 18
+                        height: 18
+                        radius: 9
+                        color: clearMa.containsMouse ? Qt.alpha(root.cText, 0.18) : Qt.alpha(root.cText, 0.08)
+
+                        Label {
+                            anchors.centerIn: parent
+                            text: "×"
+                            font.pixelSize: 12
+                            color: root.cText
+                            opacity: 0.75
+                        }
+                        MouseArea {
+                            id: clearMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                searchInput.text = "";
+                                searchInput.forceActiveFocus();
+                            }
+                        }
+                    }
+                }
+
+                // 分类筛选条
+                Flickable {
+                    id: chipFlick
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 24
+                    contentWidth: chipRow.width
+                    contentHeight: height
+                    clip: true
+                    interactive: contentWidth > width
+                    boundsBehavior: Flickable.StopAtBounds
+                    flickableDirection: Flickable.HorizontalFlick
+
+                    Row {
+                        id: chipRow
+                        height: parent.height
+                        spacing: 6
+
+                        Repeater {
+                            model: root.pickerCats
+                            delegate: Rectangle {
+                                id: chip
+                                required property var modelData
+                                readonly property bool active: root.pickerMode === modelData.mode
+                                    && (modelData.mode !== "cat" || root.pickerCat === modelData.cat)
+                                width: chipLabel.implicitWidth + 20
+                                height: 24
+                                radius: 12
+                                color: active ? root.accent
+                                     : chipMa.containsMouse ? Qt.alpha(root.cText, 0.16)
+                                     : Qt.alpha(root.cText, 0.08)
+
+                                Label {
+                                    id: chipLabel
+                                    anchors.centerIn: parent
+                                    text: chip.modelData.label
+                                    font.pixelSize: 10
+                                    font.weight: chip.active ? Font.DemiBold : Font.Normal
+                                    color: chip.active ? Kirigami.Theme.highlightedTextColor : root.cText
+                                }
+                                MouseArea {
+                                    id: chipMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.setPickerMode(chip.modelData.mode, chip.modelData.cat)
+                                }
+                            }
+                        }
+                    }
+
+                    WheelHandler {
+                        onWheel: function (event) {
+                            var maxX = Math.max(0, chipFlick.contentWidth - chipFlick.width);
+                            chipFlick.contentX = Math.max(0, Math.min(maxX, chipFlick.contentX - event.angleDelta.y * 0.5));
+                        }
+                    }
+                }
+
+                // 电台列表
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.minimumHeight: 0
+                    clip: true
+
+                    ListView {
+                        id: stationList
+                        anchors.fill: parent
+                        clip: true
+                        spacing: 2
+                        model: root.pickerFiltered
+                        boundsBehavior: Flickable.StopAtBounds
+                        onModelChanged: positionViewAtBeginning()
+
+                        delegate: Rectangle {
+                            id: rowItem
+                            required property var modelData
+                            readonly property bool current: !!root.station && root.station.id === modelData.id
+                            readonly property var pal: root.paletteFor(modelData.name)
+
+                            width: ListView.view.width
+                            height: 40
+                            radius: 8
+                            color: current ? Qt.alpha(root.accent, 0.16)
+                                 : rowMa.containsMouse ? Qt.alpha(root.cText, 0.08)
+                                 : "transparent"
+
+                            Rectangle {
+                                id: rowThumb
+                                anchors.left: parent.left
+                                anchors.leftMargin: 4
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 28
+                                height: 28
+                                radius: 8
+                                color: rowItem.pal[0]
+                                clip: true
+
+                                Image {
+                                    id: rowImg
+                                    anchors.fill: parent
+                                    source: rowItem.modelData.cover || ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    sourceSize.width: 56
+                                    sourceSize.height: 56
+                                    visible: status === Image.Ready
+                                }
+                                Label {
+                                    anchors.centerIn: parent
+                                    visible: !rowImg.visible
+                                    text: root.initialOf(rowItem.modelData.name)
+                                    font.pixelSize: 12
+                                    font.weight: Font.Bold
+                                    color: Qt.rgba(1, 1, 1, 0.92)
+                                }
+                            }
+                            Column {
+                                anchors.left: rowThumb.right
+                                anchors.leftMargin: 8
+                                anchors.right: parent.right
+                                anchors.rightMargin: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 1
+
+                                Label {
+                                    width: parent.width
+                                    text: rowItem.modelData.name
+                                    font.pixelSize: 12
+                                    font.weight: rowItem.current ? Font.DemiBold : Font.Normal
+                                    color: rowItem.current ? root.accent : root.cText
+                                    elide: Text.ElideRight
+                                }
+                                Label {
+                                    width: parent.width
+                                    visible: text.length > 0
+                                    text: (rowItem.modelData.cats || []).join(" · ")
+                                    font.pixelSize: 9
+                                    color: root.cDim
+                                    elide: Text.ElideRight
+                                }
+                            }
+                            MouseArea {
+                                id: rowMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.chooseFromPicker(rowItem.modelData.id)
+                            }
+                        }
+                    }
+
+                    Label {
+                        anchors.centerIn: parent
+                        visible: stationList.count === 0
+                        text: root.pickerQuery.trim() !== "" ? "没有找到匹配的电台" : "这里还没有电台"
+                        font.pixelSize: 11
+                        color: root.cDim
+                    }
+                }
             }
         }
     }
@@ -647,6 +1098,42 @@ PlasmoidItem {
     function playStation(id) {
         if (root.online) root.sendCmd("play", id);
         else root.playLocal(id);
+    }
+
+    // ---------------- 选台面板 ----------------
+    function openPicker() {
+        root.loadBaseStations();
+        root.loadLocalState();
+        root.pickerQuery = "";
+        root.pickerMode = "all";
+        root.pickerCat = "";
+        root.pickerOpen = true;
+    }
+
+    function closePicker() {
+        root.pickerOpen = false;
+    }
+
+    function setPickerMode(mode, cat) {
+        root.pickerMode = mode;
+        root.pickerCat = cat || "";
+    }
+
+    function chooseFromPicker(id) {
+        root.pickerOpen = false;
+        if (!id) return;
+        if (root.online) {
+            if (root.station && root.station.id === id && root.playing) return;
+            root.sendCmd("play", id);
+            return;
+        }
+        if (root.localPlayingId === id) {
+            // 正在播/连接中：不动；暂停、失败或取消过：重新走播放
+            if (root.localPlaying || root.localConnecting) return;
+            root.playLocal(id);
+            return;
+        }
+        root.playLocal(id);
     }
 
     // ---------------- 桥接脚本（读写 state.json） ----------------
