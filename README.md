@@ -4,7 +4,7 @@
 
 没有 Electron、没有前端框架、没有外部 CDN —— 只有一个 Python 标准库写的本地服务和三个静态文件。
 
-![界面截图](docs/screenshot.png)
+<img src="https://cdn.jsdelivr.net/gh/jiang-yuan-2024/radio-app@main/docs/screenshot.png" alt="界面截图">
 
 ## 特点
 
@@ -42,6 +42,19 @@ RADIO_BROWSER=firefox ./run.sh
 
 Firefox 会使用独立配置目录 `~/.local/share/radio-app/firefox`，脚本自动写入自动播放白名单和隐藏标签栏/地址栏的样式，看起来与 Chrome 无边框窗口一致。想让桌面图标默认走 Firefox，把 `~/.local/share/applications/radio-app.desktop` 的 `Exec=` 改成 `env RADIO_BROWSER=firefox /path/to/radio-app/run.sh` 即可（`RADIO_BROWSER` 取值 `chrome` / `firefox`）。
 
+### Windows
+
+需要 Python 3.8+（安装时勾选 Add python.exe to PATH）和 Edge 或 Chrome —— Windows 10/11 自带 Edge，没装 Chrome 也能用。
+
+双击 `run.bat`（或在 PowerShell 里执行 `powershell -ExecutionPolicy Bypass -File run.ps1`）。启动器会在后台拉起本地服务，再用 Chrome / Edge 的 `--app` 模式打开独立窗口；关掉窗口后服务自动停止。浏览器按 Chrome / Chromium / Brave → Edge → Firefox 的顺序自动选，也可以指定：
+
+```bat
+set RADIO_BROWSER=edge
+run.bat
+```
+
+行为与 Linux 的 `run.sh` 一致：已在运行的服务会被复用，端口记在 `data\.port`，浏览器配置目录在 `%LOCALAPPDATA%\radio-app`，服务日志在 `data\server.log`。
+
 不想用启动器也可以手动来：
 
 ```bash
@@ -49,7 +62,7 @@ python3 server.py          # 前台启动，打印端口
 # 然后浏览器打开 http://127.0.0.1:8765/
 ```
 
-macOS / Windows 下 `run.sh` 里的浏览器启动参数需自行调整，`python3 server.py` 本身跨平台。
+Windows 用上面的 `run.bat` / `run.ps1`；macOS 暂无专用启动脚本，直接 `python3 server.py` 后用浏览器打开 `http://127.0.0.1:8765/` 即可（`server.py` 本身跨平台）。
 
 ## 安卓版
 
@@ -62,8 +75,8 @@ macOS / Windows 下 `run.sh` 里的浏览器启动参数需自行调整，`pytho
 - 手机上点底部播放条展开全屏播放页，向下滑动或按返回键收起
 
 <p>
-<img src="docs/mobile-list.png" width="300" alt="手机列表">
-<img src="docs/mobile-now.png" width="300" alt="手机播放页">
+<img src="https://cdn.jsdelivr.net/gh/jiang-yuan-2024/radio-app@main/docs/mobile-list.png" width="300" alt="手机列表">
+<img src="https://cdn.jsdelivr.net/gh/jiang-yuan-2024/radio-app@main/docs/mobile-now.png" width="300" alt="手机播放页">
 </p>
 
 自己构建（需要 JDK 17 + Android SDK，不必装 Android Studio）：
@@ -108,7 +121,7 @@ keytool -genkeypair -noprompt -keystore android/keystore/radio.jks -alias radio 
 - 电台数据更新后重新生成部件内置表：`python3 tools/build_widget_data.py`
 - 注意：小部件自播跑在 plasmashell 进程里，重启 plasmashell 时声音会停；主程序在线时由浏览器窗口播放，不受影响
 
-<img src="docs/desktop-widget.png" width="260" alt="桌面小部件">
+<img src="https://cdn.jsdelivr.net/gh/jiang-yuan-2024/radio-app@main/docs/desktop-widget.png" width="260" alt="桌面小部件">
 
 ## 工作原理
 
@@ -167,6 +180,8 @@ python3 tools/merge_official.py candidates.json             # 测活后写入
 ```
 radio-app/
 ├── run.sh              启动器：拉起服务 + 打开浏览器应用窗口（Chrome / Firefox）
+├── run.ps1             Windows 启动器（PowerShell）：拉起服务 + 打开 Chrome / Edge / Firefox 应用窗口
+├── run.bat             Windows 双击入口（调用 run.ps1）
 ├── server.py           本地服务：静态文件 / JSON API / 音频与 HLS 代理
 ├── build_data.py       从抓取数据生成 stations.json
 ├── tools/

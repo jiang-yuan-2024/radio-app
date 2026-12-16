@@ -4,6 +4,7 @@ data/state.json.lock
 data/*.widget.tmp
 data/.port
 data/server.log
+data/server.err.log
 data/*.tmp
 
 # Python
